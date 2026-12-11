@@ -1,0 +1,21 @@
+{
+  "format": "diktor.vorlage/1",
+  "id": "das-dass-02",
+  "titel": "Endlich ist es da",
+  "klassenstufen": [4, 5, 6],
+  "lernziele": {
+    "k": "deutsch.rechtschreibung.das-dass.konjunktion",
+    "a": "deutsch.rechtschreibung.das-dass.artikel",
+    "r": "deutsch.rechtschreibung.das-dass.relativpronomen"
+  },
+  "luecken": {
+    "wunsch": { "typ": "nomen", "genus": "n", "rolle": "wuenschbar" }
+  },
+  "saetze": [
+    { "text": "Heute ist ein besonderer Tag // für {name}." },
+    { "text": "{^pron:nom} weiß, // [[dass|k]] heute etwas Schönes passiert." },
+    { "text": "Am Nachmittag ist endlich // [[das|a]] {wunsch:sg} da, // [[das|r]] sich {name} so lange gewünscht hat." },
+    { "text": "Auch {freund} freut sich, // [[dass|k]] es geklappt hat." },
+    { "text": "[[Das|a]] Warten // hat sich gelohnt." }
+  ]
+}

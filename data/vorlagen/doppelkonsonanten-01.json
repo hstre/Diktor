@@ -1,0 +1,17 @@
+{
+  "format": "diktor.vorlage/1",
+  "id": "doppelkonsonanten-01",
+  "titel": "Ein Nachmittag in der Sonne",
+  "klassenstufen": [3, 4],
+  "lernziele": {
+    "dk": "deutsch.rechtschreibung.doppelkonsonanten"
+  },
+  "luecken": {},
+  "saetze": [
+    { "text": "Die [[Sonne|dk]] scheint // warm auf den Hof." },
+    { "text": "{name} [[will|dk]] mit {freund} // {hobby:aktivitaet_inf}." },
+    { "text": "Die beiden [[rennen|dk]] [[schnell|dk]] los // und [[vergessen|dk]] die Zeit." },
+    { "text": "Danach trinken beide // ein Glas [[Wasser|dk]]." },
+    { "text": "Das war ein [[toller|dk]] Tag!" }
+  ]
+}

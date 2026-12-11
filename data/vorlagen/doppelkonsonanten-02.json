@@ -1,0 +1,19 @@
+{
+  "format": "diktor.vorlage/1",
+  "id": "doppelkonsonanten-02",
+  "titel": "Alles bereit",
+  "klassenstufen": [3, 4],
+  "lernziele": {
+    "dk": "deutsch.rechtschreibung.doppelkonsonanten"
+  },
+  "luecken": {
+    "sache": { "typ": "nomen", "rolle": "zubehoer", "lernziel": "dk" }
+  },
+  "saetze": [
+    { "text": "{name} legt [[alles|dk]] bereit." },
+    { "text": "Zuerst holt {pron:nom} // {sache:akk_best}." },
+    { "text": "{name} [[will|dk]] heute // {hobby:aktivitaet_inf}." },
+    { "text": "[[Hoffentlich|dk]] [[kommt|dk]] {freund} auch." },
+    { "text": "Zu zweit macht es // [[immer|dk]] mehr Spaß." }
+  ]
+}

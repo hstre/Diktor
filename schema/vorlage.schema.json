@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diktor.local/schema/vorlage.schema.json",
+  "title": "Diktatvorlage",
+  "description": "Eine geprüfte Diktatvorlage mit Übungsstellen, Lücken für Hobbywörter und Abschnitten zum Vorlesen. Syntax im Text: [[wort|kürzel]] = Übungsstelle, {platzhalter:form} = Einsetzung, // = Grenze zwischen Vorleseabschnitten.",
+  "type": "object",
+  "required": ["format", "id", "titel", "klassenstufen", "lernziele", "saetze"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "diktor.vorlage/1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*$",
+      "description": "Eindeutige Kennung, gleich dem Dateinamen ohne .json."
+    },
+    "titel": { "type": "string", "minLength": 1 },
+    "klassenstufen": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 13 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "lernziele": {
+      "type": "object",
+      "description": "Kurze Kürzel für die Lernziel-Kennungen aus lernziele.json, z. B. \"k\": \"deutsch.rechtschreibung.das-dass.konjunktion\".",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "luecken": {
+      "type": "object",
+      "description": "Lücken, die mit Wörtern aus dem Hobby gefüllt werden. Die Bedingungen sorgen dafür, dass der Satz grammatisch stimmt.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z_]*$",
+        "not": { "enum": ["name", "freund", "pron", "hobby"] }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["typ"],
+        "additionalProperties": false,
+        "properties": {
+          "typ": { "const": "nomen" },
+          "genus": { "enum": ["m", "f", "n"], "description": "Pflicht, wenn der Artikel fest im Vorlagentext steht." },
+          "rolle": { "enum": ["herstellbar", "wuenschbar", "zubehoer"] },
+          "lernziel": { "type": "string", "description": "Kürzel. Das eingesetzte Wort muss dieses Lernziel tragen und wird zur Übungsstelle." }
+        }
+      }
+    },
+    "saetze": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "varianten": {
+            "type": "array",
+            "description": "Weitere zulässige Schreibweisen des ganzen Satzes, z. B. mit optionalem Komma.",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format": "diktor.vorlage/1",
+  "id": "das-dass-01",
+  "titel": "Gemeinsam gebaut",
+  "klassenstufen": [4, 5, 6],
+  "lernziele": {
+    "k": "deutsch.rechtschreibung.das-dass.konjunktion",
+    "a": "deutsch.rechtschreibung.das-dass.artikel",
+    "r": "deutsch.rechtschreibung.das-dass.relativpronomen"
+  },
+  "luecken": {
+    "werk": { "typ": "nomen", "genus": "n", "rolle": "herstellbar" }
+  },
+  "saetze": [
+    { "text": "Am Samstag trifft sich {name} // mit {freund}." },
+    { "text": "Die beiden wollen // [[das|a]] {werk:sg} {werk.handlung:infinitiv}." },
+    { "text": "{name} hofft, // [[dass|k]] [[das|a]] {werk:sg}, // [[das|r]] die beiden {werk.handlung:partizip} haben, // {werk.handlung:ergebnis_ns}." },
+    { "text": "Am Abend sind beide froh, // [[dass|k]] alles geklappt hat." }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "allgemein",
+  "name": "Allgemein",
+  "beschreibung": "Ersatz, wenn kein Hobby angegeben ist oder das Hobby eine Vorlage nicht füllen kann.",
+  "synonyme": [],
+  "nomen": [
+    {
+      "id": "vogelhaus",
+      "wort": "Vogelhaus",
+      "genus": "n",
+      "plural": "Vogelhäuser",
+      "rollen": ["herstellbar"],
+      "handlung": {
+        "infinitiv": "bauen",
+        "partizip": "gebaut",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "im Garten aufgehängt wird"
+      }
+    },
+    {
+      "id": "buch",
+      "wort": "Buch",
+      "genus": "n",
+      "plural": "Bücher",
+      "rollen": ["wuenschbar"]
+    },
+    {
+      "id": "mappe",
+      "wort": "Mappe",
+      "genus": "f",
+      "plural": "Mappen",
+      "rollen": ["zubehoer"],
+      "lernziele": ["deutsch.rechtschreibung.doppelkonsonanten"]
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "draußen spielen"
+  }
+}

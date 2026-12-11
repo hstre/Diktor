@@ -1,0 +1,40 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "videospiele",
+  "name": "Videospiele",
+  "synonyme": ["Gaming", "Zocken", "Computerspiele", "Konsole", "Videospiel"],
+  "nomen": [
+    {
+      "id": "level",
+      "wort": "Level",
+      "genus": "n",
+      "plural": "Level",
+      "rollen": ["herstellbar"],
+      "handlung": {
+        "infinitiv": "bauen",
+        "partizip": "gebaut",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "allen anderen gefällt"
+      }
+    },
+    {
+      "id": "spiel",
+      "wort": "Spiel",
+      "genus": "n",
+      "plural": "Spiele",
+      "rollen": ["wuenschbar"]
+    },
+    {
+      "id": "controller",
+      "wort": "Controller",
+      "genus": "m",
+      "plural": "Controller",
+      "rollen": ["zubehoer"],
+      "klassenstufe_ab": 5,
+      "anmerkung": "Englisches Lehnwort: Das „ll“ folgt nicht der deutschen Regel und wird deshalb keinem Lernziel zugeordnet."
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "ein Videospiel spielen"
+  }
+}
