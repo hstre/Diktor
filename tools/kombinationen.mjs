@@ -7,7 +7,7 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ladeDaten, DATEN } from './daten.mjs';
+import { ladeDaten, erzeugeIndex, DATEN } from './daten.mjs';
 import { pruefeLernziele, pruefeHobby, pruefeVorlage } from '../src/pruefung.mjs';
 import { waehleHobby, rendere, unmarkierteTreffer, ERSATZ_HOBBY } from '../src/vorlage.mjs';
 
@@ -108,6 +108,8 @@ const kopf = [
   ...matrix.map((m) => `| ${m.vorlage} | ${m.zellen.join(' | ')} |`),
   '',
 ];
+
+writeFileSync(join(DATEN, 'index.json'), JSON.stringify(erzeugeIndex({ hobbys, vorlagen }), null, 2) + '\n');
 
 const ziel = join(DATEN, '..', 'pruefung');
 mkdirSync(ziel, { recursive: true });

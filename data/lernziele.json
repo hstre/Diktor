@@ -6,6 +6,7 @@
       "fach": "deutsch",
       "bereich": "rechtschreibung",
       "thema": "das-dass",
+      "thema_titel": "das und dass",
       "titel": "„dass“ als Konjunktion",
       "hinweis": "Kannst du das Wort durch „dieses“ oder „welches“ ersetzen? Wenn nicht, schreibt man „dass“.",
       "pruefmuster": "\\bdass?\\b"
@@ -15,6 +16,7 @@
       "fach": "deutsch",
       "bereich": "rechtschreibung",
       "thema": "das-dass",
+      "thema_titel": "das und dass",
       "titel": "„das“ als Artikel",
       "hinweis": "Steht das Wort vor einem Nomen? Kannst du es durch „dieses“ ersetzen? Dann schreibt man „das“.",
       "pruefmuster": "\\bdass?\\b"
@@ -24,6 +26,7 @@
       "fach": "deutsch",
       "bereich": "rechtschreibung",
       "thema": "das-dass",
+      "thema_titel": "das und dass",
       "titel": "„das“ als Relativpronomen",
       "hinweis": "Bezieht sich das Wort nach dem Komma auf ein Nomen davor? Kannst du es durch „welches“ ersetzen? Dann schreibt man „das“.",
       "pruefmuster": "\\bdass?\\b"
@@ -33,6 +36,7 @@
       "fach": "deutsch",
       "bereich": "rechtschreibung",
       "thema": "doppelkonsonanten",
+      "thema_titel": "Doppelkonsonanten",
       "titel": "Doppelkonsonanten nach kurzem Selbstlaut",
       "hinweis": "Sprich das Wort langsam. Klingt der Selbstlaut davor kurz? Dann folgen oft zwei gleiche Mitlaute.",
       "pruefmuster": "\\p{L}*(?:bb|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)\\p{L}*"

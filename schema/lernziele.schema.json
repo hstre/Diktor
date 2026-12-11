@@ -24,6 +24,7 @@
           "fach": { "type": "string" },
           "bereich": { "type": "string" },
           "thema": { "type": "string" },
+          "thema_titel": { "type": "string", "description": "Kurzer Name des Themas für die Auswahl, z. B. „das und dass“." },
           "titel": { "type": "string" },
           "hinweis": { "type": "string", "description": "Erster Hinweis an das Kind bei einem Fehler an dieser Stelle." },
           "pruefmuster": { "type": "string", "description": "Regulärer Ausdruck (Flags giu). Findet Wörter, die zur Regel passen könnten, aber nicht markiert sind. Nur für die Durchsicht." }

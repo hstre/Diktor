@@ -20,6 +20,11 @@ function leseOrdner(ordner) {
   });
 }
 
+/** Inhaltsverzeichnis für den Browser, der keine Ordner auflisten kann. */
+export function erzeugeIndex({ hobbys, vorlagen }) {
+  return { format: 'diktor.index/1', hobbys: hobbys.map((h) => h.id), vorlagen: vorlagen.map((v) => v.id) };
+}
+
 export function ladeDaten(wurzel = DATEN) {
   const lernzieleDatei = leseJson(join(wurzel, 'lernziele.json'));
   const lernzieleById = new Map(lernzieleDatei.lernziele.map((l) => [l.id, l]));

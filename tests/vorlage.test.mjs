@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ladeDaten } from '../tools/daten.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ladeDaten, erzeugeIndex, DATEN } from '../tools/daten.mjs';
 import { pruefeLernziele, pruefeHobby, pruefeVorlage } from '../src/pruefung.mjs';
 import { rendere, waehleHobby, unmarkierteTreffer, findeHobby, zerlege } from '../src/vorlage.mjs';
 
@@ -22,6 +24,11 @@ test('alle Daten sind strukturell gültig', () => {
     ...daten.vorlagen.flatMap((v) => pruefeVorlage(v, daten.lernzieleById)),
   ];
   assert.deepEqual(fehler, []);
+});
+
+test('data/index.json ist aktuell (sonst: npm run pruefen)', () => {
+  const index = JSON.parse(readFileSync(join(DATEN, 'index.json'), 'utf8'));
+  assert.deepEqual(index, erzeugeIndex(daten));
 });
 
 test('Fußball-Fassung des das/dass-Diktats', () => {
