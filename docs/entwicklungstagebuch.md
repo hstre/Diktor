@@ -6,6 +6,58 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Issue #1, Schritt 2: Lerndatei als gemeinsamer Kern
+
+### Gebaut
+
+- **Format `lerndatei` v1**: Beschreibung in `docs/lerndatei.md`, JSON-Schema in `schema/lerndatei.schema.json`.
+  - Stabile Kennungen für Fach, Bereich, Lernziel, Aufgabe (`diktor.<vorlage>.s<n>` plus Vorlagenversion), Versuch (UUID) und Teil (Übungsstelle).
+  - Gemeinsame Felder stehen oben, Fachspezifisches unter `details.<anwendung>`.
+  - Das Profil steht getrennt vom Lernverlauf. Namen werden in den Versuchen geschwärzt.
+- **Drei Ebenen**:
+  - Beobachtung: `src/beobachtung.mjs`, speichert Antworten und Hilfen je Prüfung und Stelle.
+  - Interpretation: `src/interpretation.mjs`, Regeln `diktor.interpretation` v1. Wird nicht gespeichert, sondern jedes Mal neu berechnet.
+  - Kompetenzstand: `auswertungen.<fach>`, wird in Schritt 3 gefüllt.
+- **`src/lerndatei.mjs`**: Prüfen, Lesen, Zusammenführen, Export, Übernahme der Altdaten. Reine Funktionen, in Node getestet.
+- **`app/lernspeicher.mjs`**: IndexedDB mit Rückfall auf den Arbeitsspeicher. Dazu `storage.persist()` und die einmalige Übernahme aus localStorage. Die alten Einträge bleiben stehen.
+- **Lerndatei-Seite** in der App:
+  - Übersicht je Fach (fremde Fächer mit dem Vermerk „bewahrt sie auf“)
+  - Speicherstatus und Datum des letzten Exports
+  - Export mit und ohne Profil
+  - Import mit Bericht (neu, vorhanden, Konflikte, Profil, Auswertungen)
+- **Beispieldatei** Deutsch + Mathematik (`docs/beispiele/lerndatei-deutsch-mathematik.json`). Die beiden Deutsch-Versuche sind mit dem echten Code erzeugt, die Mathe-Versuche sind ausgedacht und nach dem Format aufgebaut.
+- **Tests**:
+  - Node: 60 Tests, darunter Zusammenführen, Doppelimport, Konflikt, fremdes Lernprofil, beschädigte Datei, Mathe bleibt bei Import und erneutem Export erhalten, Übernahme der Altdaten.
+  - Browser (`npm run test:browser`, Chromium mit iPad-Emulation): 4 Tests für Übernahme, Speicherung über Neuladen, Import/Export der Beispieldatei und fremdes Profil.
+
+### Was nicht auf Anhieb ging
+
+- Alle vier Browser-Tests schlugen zuerst fehl. Ursache war kein Speicherfehler, sondern ein Zeitproblem in den Tests. Die App baut Ansichten asynchron auf (IndexedDB), und die Tests lasen noch die vorherige Seite. Ein Prüfskript zeigte, dass der Versuch korrekt in IndexedDB lag.
+  - Lösung: Die Lerndatei-Ansicht wird jetzt synchron aufgebaut (Datum des letzten Exports steht im Speicher). Jede neue Ansicht erhöht außerdem einen Zähler `data-ansicht` am Wurzelelement, auf den die Tests warten.
+  - Nebenbei fiel auf: Der Knopf „Lerndatei öffnen“ auf der Profilseite übergab das Klick-Ereignis als Meldung. Ist behoben.
+- In `schreibeBestand` stand zuerst ein `await` innerhalb der IndexedDB-Transaktion. Safari schließt Transaktionen, sobald keine Anfrage mehr offen ist. Deshalb läuft das jetzt über `onsuccess`-Rückrufe.
+- `\b` in einem Test-Regex passte nicht, weil `textContent` die Absätze ohne Leerzeichen aneinanderhängt („VersuchGespeichert“).
+
+### Grenzen, ehrlich
+
+- **Layer 9 / MIVP**: Die Originalquellen lagen mir nicht vor. Umgesetzt ist die Beschreibung im Auftrag (drei Ebenen, Ursache offen lassen, Einzelabweichung reicht nicht). Ob das dem Original entspricht, muss Steffen beurteilen.
+- Bei übernommenen Altdaten ist nur „auf Anhieb“ sicher deutbar. „nach_hinweis“ bleibt unklar, weil 0.1 Markierung und Hinweis nicht getrennt hat.
+- Konflikte werden aufbewahrt, aber es gibt noch keine Ansicht, um sie aufzulösen.
+- Das Hobby steht im Lernverlauf. Ob es dort hingehört oder ins Profil, ist offen.
+- Auf einem echten iPad ist nichts davon getestet. Vor allem offen: ob Safari IndexedDB nach Tagen ohne Nutzung behält und ob der Download der Exportdatei in der „Dateien“-App landet.
+
+### Nächste Sitzung
+
+Schritt 3: `src/lernstand.mjs` mit versionierten Kompetenzregeln. Geplant:
+
+- Zählung je Lernziel, Text und Tag. Nur der erste Versuch je Aufgabe und Tag zählt.
+- Ein Lernziel gilt erst nach mindestens zwei selbstständigen Erfolgen an zwei Tagen in zwei Texten als „gelingt“.
+- Wiederholungen mit wachsenden Abständen.
+- Getrennte Anzeige: selbstständig, mit Markierung, mit Hinweis, mit Lösung.
+- Danach Lernstand-Seite und Empfehlung „Als Nächstes“. Auswertung nach `auswertungen.deutsch` mit Regeln und Belegen.
+
+---
+
 ## 2026-12-12 – Issue #1, Schritt 1: Fehler präziser zuordnen
 
 Auftrag: [Issue #1](https://github.com/hstre/Diktor/issues/1) bzw. `AUFTRAG.md`.

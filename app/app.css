@@ -135,3 +135,17 @@ button { font: 600 1rem var(--sans); cursor: pointer; min-height: 50px; border-r
   body { padding-left: 8px; padding-right: 8px; }
   .karte { padding: 16px; border-radius: 18px; }
 }
+
+/* Navigation */
+.navigation { display: flex; gap: 6px; margin: -6px 0 18px; flex-wrap: wrap; }
+.navigation button {
+  min-height: 40px; padding: 0 14px; border-radius: 10px;
+  background: var(--creme); border: 1px solid var(--linie); color: var(--gruen); font-size: 15px;
+}
+.navigation button.aktiv { background: var(--gruen-hell); color: var(--dunkel); border-color: var(--gruen-hell); }
+
+/* Lerndatei */
+.inhalt { padding-left: 20px; margin: 8px 0; }
+.inhalt li { margin: 4px 0; }
+.versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dateiknopf { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }

@@ -1,0 +1,356 @@
+{
+  "format": "lerndatei",
+  "version": 1,
+  "exportiert_am": "2026-12-11T18:00:00.000Z",
+  "exportiert_von": {
+    "id": "mathetrainer",
+    "version": "1.4.0"
+  },
+  "lerner": {
+    "id": "0b7c4b2e-6a9e-4d3f-9a3c-2f1e8d7c6b5a"
+  },
+  "profil": {
+    "vorname": "Mira",
+    "pronomen": "sie",
+    "freunde": [
+      "Ana",
+      "Ben"
+    ],
+    "hobbys": [
+      "Fußball"
+    ],
+    "klasse": 4
+  },
+  "versuche": [
+    {
+      "id": "m-7e21c0d4-0001",
+      "fach": "mathematik",
+      "bereich": "mathematik.bruchrechnung",
+      "aufgabe": {
+        "id": "mathetrainer.brueche-erweitern.a12",
+        "version": 3
+      },
+      "anwendung": {
+        "id": "mathetrainer",
+        "version": "1.4.0"
+      },
+      "beginn": "2026-12-09T10:02:00.000Z",
+      "ende": "2026-12-09T10:03:10.000Z",
+      "abschluss": "richtig",
+      "pruefungen": 2,
+      "lernziele": [
+        "mathematik.bruchrechnung.erweitern"
+      ],
+      "teile": [
+        {
+          "id": "zaehler",
+          "lernziel": "mathematik.bruchrechnung.erweitern",
+          "soll": "4",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "3"
+            },
+            {
+              "pruefung": 2,
+              "wert": "4"
+            }
+          ],
+          "hilfen": [
+            {
+              "nach_pruefung": 1,
+              "art": "gezielter_hinweis",
+              "hinweis": "mit_gleicher_zahl_multiplizieren"
+            }
+          ]
+        }
+      ],
+      "details": {
+        "mathetrainer": {
+          "aufgabe": "2/3 = ?/6",
+          "darstellung": "kreisdiagramm",
+          "zeit_sekunden": 70,
+          "werkzeuge": [
+            "bruchstreifen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "5f0c2a7e-1b7d-4c55-9a51-3f2d8e0b6a11",
+      "fach": "deutsch",
+      "bereich": "deutsch.rechtschreibung",
+      "aufgabe": {
+        "id": "diktor.das-dass-01.s3",
+        "version": 1
+      },
+      "anwendung": {
+        "id": "diktor",
+        "version": "0.2.0"
+      },
+      "beginn": "2026-12-10T08:15:02.000Z",
+      "ende": "2026-12-10T08:16:40.000Z",
+      "abschluss": "richtig",
+      "pruefungen": 2,
+      "lernziele": [
+        "deutsch.rechtschreibung.das-dass.konjunktion",
+        "deutsch.rechtschreibung.das-dass.artikel",
+        "deutsch.rechtschreibung.das-dass.relativpronomen"
+      ],
+      "teile": [
+        {
+          "id": "v1",
+          "lernziel": "deutsch.rechtschreibung.das-dass.konjunktion",
+          "soll": "dass",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "Dass"
+            },
+            {
+              "pruefung": 2,
+              "wert": "dass"
+            }
+          ],
+          "hilfen": [
+            {
+              "nach_pruefung": 1,
+              "art": "markierung"
+            },
+            {
+              "nach_pruefung": 1,
+              "art": "gezielter_hinweis",
+              "hinweis": "gross_klein"
+            }
+          ]
+        },
+        {
+          "id": "v2",
+          "lernziel": "deutsch.rechtschreibung.das-dass.artikel",
+          "soll": "das",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "das"
+            },
+            {
+              "pruefung": 2,
+              "wert": "das"
+            }
+          ],
+          "hilfen": []
+        },
+        {
+          "id": "v3",
+          "lernziel": "deutsch.rechtschreibung.das-dass.relativpronomen",
+          "soll": "das",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "das"
+            },
+            {
+              "pruefung": 2,
+              "wert": "das"
+            }
+          ],
+          "hilfen": []
+        }
+      ],
+      "details": {
+        "diktor": {
+          "vorlage": "das-dass-01",
+          "satz": 3,
+          "hobby": "fussball",
+          "woerter": {
+            "werk": "tor"
+          },
+          "diagnose_regeln": {
+            "id": "diktor.diagnose",
+            "version": 1
+          },
+          "abweichungen": [],
+          "hinweise": [
+            {
+              "nach_pruefung": 1,
+              "art": "gross_klein",
+              "ziel": {
+                "teil": "v1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a3d9e641-7c2b-4f0e-8d11-6b5c4e2f9a07",
+      "fach": "deutsch",
+      "bereich": "deutsch.rechtschreibung",
+      "aufgabe": {
+        "id": "diktor.doppelkonsonanten-01.s3",
+        "version": 1
+      },
+      "anwendung": {
+        "id": "diktor",
+        "version": "0.2.0"
+      },
+      "beginn": "2026-12-11T08:20:11.000Z",
+      "ende": "2026-12-11T08:21:05.000Z",
+      "abschluss": "richtig",
+      "pruefungen": 2,
+      "lernziele": [
+        "deutsch.rechtschreibung.doppelkonsonanten"
+      ],
+      "teile": [
+        {
+          "id": "v1",
+          "lernziel": "deutsch.rechtschreibung.doppelkonsonanten",
+          "soll": "rennen",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "renen"
+            },
+            {
+              "pruefung": 2,
+              "wert": "rennen"
+            }
+          ],
+          "hilfen": [
+            {
+              "nach_pruefung": 1,
+              "art": "markierung"
+            },
+            {
+              "nach_pruefung": 1,
+              "art": "gezielter_hinweis",
+              "hinweis": "lernziel"
+            }
+          ]
+        },
+        {
+          "id": "v2",
+          "lernziel": "deutsch.rechtschreibung.doppelkonsonanten",
+          "soll": "schnell",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "schnell"
+            },
+            {
+              "pruefung": 2,
+              "wert": "schnell"
+            }
+          ],
+          "hilfen": []
+        },
+        {
+          "id": "v3",
+          "lernziel": "deutsch.rechtschreibung.doppelkonsonanten",
+          "soll": "vergessen",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "vergessen"
+            },
+            {
+              "pruefung": 2,
+              "wert": "vergessen"
+            }
+          ],
+          "hilfen": []
+        }
+      ],
+      "details": {
+        "diktor": {
+          "vorlage": "doppelkonsonanten-01",
+          "satz": 3,
+          "hobby": "fussball",
+          "woerter": {},
+          "diagnose_regeln": {
+            "id": "diktor.diagnose",
+            "version": 1
+          },
+          "abweichungen": [],
+          "hinweise": [
+            {
+              "nach_pruefung": 1,
+              "art": "lernziel",
+              "ziel": {
+                "teil": "v1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-7e21c0d4-0002",
+      "fach": "mathematik",
+      "bereich": "mathematik.bruchrechnung",
+      "aufgabe": {
+        "id": "mathetrainer.brueche-erweitern.a17",
+        "version": 3
+      },
+      "anwendung": {
+        "id": "mathetrainer",
+        "version": "1.4.0"
+      },
+      "beginn": "2026-12-11T10:05:00.000Z",
+      "ende": "2026-12-11T10:05:40.000Z",
+      "abschluss": "richtig",
+      "pruefungen": 1,
+      "lernziele": [
+        "mathematik.bruchrechnung.erweitern"
+      ],
+      "teile": [
+        {
+          "id": "zaehler",
+          "lernziel": "mathematik.bruchrechnung.erweitern",
+          "soll": "9",
+          "antworten": [
+            {
+              "pruefung": 1,
+              "wert": "9"
+            }
+          ],
+          "hilfen": []
+        }
+      ],
+      "details": {
+        "mathetrainer": {
+          "aufgabe": "3/4 = ?/12",
+          "darstellung": "zahlenstrahl",
+          "zeit_sekunden": 40,
+          "werkzeuge": []
+        }
+      }
+    }
+  ],
+  "auswertungen": {
+    "mathematik": {
+      "regeln": {
+        "id": "mathetrainer.kompetenz",
+        "version": 2
+      },
+      "berechnet_am": "2026-12-11T18:00:00.000Z",
+      "lernziele": {
+        "mathematik.bruchrechnung.erweitern": {
+          "stufe": "wird_sicherer",
+          "belege": [
+            "m-7e21c0d4-0001",
+            "m-7e21c0d4-0002"
+          ]
+        }
+      }
+    }
+  },
+  "erweiterungen": {
+    "mathetrainer": {
+      "lieblingsdarstellung": "kreisdiagramm",
+      "abzeichen": [
+        "erste-brueche"
+      ]
+    }
+  }
+}

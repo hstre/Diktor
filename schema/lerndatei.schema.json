@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diktor.local/schema/lerndatei.schema.json",
+  "title": "Lerndatei",
+  "description": "Persönliche, fachübergreifende Lerndatei. Gemeinsame Felder gelten für alle Fächer und Anwendungen; fachspezifische Angaben stehen unter details.<anwendung>. Unbekannte Felder müssen beim Weitergeben erhalten bleiben. Beschreibung: docs/lerndatei.md",
+  "type": "object",
+  "required": ["format", "version", "lerner", "versuche"],
+  "properties": {
+    "format": { "const": "lerndatei" },
+    "version": { "const": 1, "description": "Hauptversion des Formats. Anwendungen lehnen höhere Versionen ab, statt sie falsch zu lesen." },
+    "exportiert_am": { "type": "string", "format": "date-time" },
+    "exportiert_von": { "$ref": "#/$defs/anwendung" },
+    "lerner": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string", "minLength": 1, "description": "Zufällige Kennung des Lernprofils. Enthält keinen Namen." } }
+    },
+    "profil": {
+      "type": "object",
+      "description": "Persönliche Angaben. Getrennt vom Lernverlauf; kann beim Export weggelassen werden.",
+      "properties": {
+        "vorname": { "type": ["string", "null"] },
+        "pronomen": { "enum": ["sie", "er", null] },
+        "freunde": { "type": "array", "items": { "type": "string" } },
+        "hobbys": { "type": "array", "items": { "type": "string" } },
+        "klasse": { "type": ["integer", "null"] }
+      }
+    },
+    "versuche": { "type": "array", "items": { "$ref": "#/$defs/versuch" } },
+    "auswertungen": {
+      "type": "object",
+      "description": "Abgeleitete Kompetenzstände je Fach, mit Regelversion und Belegen. Lassen sich aus den Versuchen neu berechnen.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "regeln": {},
+          "berechnet_am": { "type": "string", "format": "date-time" },
+          "lernziele": { "type": "object" }
+        }
+      }
+    },
+    "konflikte": {
+      "type": "array",
+      "description": "Einträge, die beim Zusammenführen nicht übernommen wurden, weil ihre Kennung schon mit anderem Inhalt vorhanden war.",
+      "items": {
+        "type": "object",
+        "required": ["versuch", "abgelehnt"],
+        "properties": {
+          "versuch": { "type": "string" },
+          "festgestellt_am": { "type": "string" },
+          "grund": { "type": "string" },
+          "abgelehnt": { "$ref": "#/$defs/versuch" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anwendung": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string" }, "version": { "type": ["string", "null"] } }
+    },
+    "versuch": {
+      "type": "object",
+      "description": "Eine Bearbeitung einer Aufgabe. Beobachtung, keine Bewertung.",
+      "required": ["id", "fach", "aufgabe", "teile"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Weltweit eindeutige Kennung des Versuchs (UUID)." },
+        "fach": { "type": "string", "minLength": 1, "examples": ["deutsch", "mathematik"] },
+        "bereich": { "type": ["string", "null"], "examples": ["deutsch.rechtschreibung", "mathematik.bruchrechnung"] },
+        "aufgabe": {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "examples": ["diktor.das-dass-01.s3"] },
+            "version": { "type": ["integer", "null"] }
+          }
+        },
+        "anwendung": { "$ref": "#/$defs/anwendung" },
+        "beginn": { "type": ["string", "null"], "format": "date-time" },
+        "ende": { "type": ["string", "null"], "format": "date-time" },
+        "abschluss": { "enum": ["richtig", "loesung_gezeigt", "abgebrochen"] },
+        "pruefungen": { "type": ["integer", "null"], "minimum": 0 },
+        "lernziele": { "type": "array", "items": { "type": "string" } },
+        "teile": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Eine einem Lernziel zugeordnete Stelle der Aufgabe (z. B. ein Wort im Diktat, ein Feld einer Rechenaufgabe).",
+            "required": ["id", "lernziel", "antworten", "hilfen"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "description": "Stabil innerhalb der Aufgabe." },
+              "lernziel": { "type": "string", "minLength": 1 },
+              "soll": { "type": ["string", "null"] },
+              "antworten": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["pruefung"],
+                  "properties": {
+                    "pruefung": { "type": "integer", "minimum": 1 },
+                    "wert": { "type": ["string", "null"], "description": "Was dastand. Leerer Text: nichts geschrieben." },
+                    "geschwaerzt": { "type": "boolean", "description": "Der Wert war eine persönliche Angabe und wurde entfernt." }
+                  }
+                }
+              },
+              "hilfen": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["art"],
+                  "properties": {
+                    "nach_pruefung": { "type": ["integer", "null"] },
+                    "art": { "enum": ["markierung", "gezielter_hinweis", "loesung"] },
+                    "hinweis": { "type": "string" }
+                  }
+                }
+              },
+              "unbekannt": { "type": "array", "items": { "type": "string" }, "description": "Angaben, die bei der Entstehung nicht erfasst wurden." }
+            }
+          }
+        },
+        "unbekannt": { "type": "array", "items": { "type": "string" } },
+        "herkunft": { "type": ["object", "null"] },
+        "details": {
+          "type": "object",
+          "description": "Fachspezifische Angaben, je Anwendung unter ihrer Kennung (z. B. details.diktor, details.mathetrainer)."
+        }
+      }
+    }
+  }
+}

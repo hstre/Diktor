@@ -21,9 +21,13 @@ const TYPEN = {
   '.png': 'image/png',
 };
 
-const port = Number(process.env.PORT) || 8080;
+export function starteServer(port = Number(process.env.PORT) || 8080) {
+  return new Promise((ok) => {
+    const server = createServer(beantworte).listen(port, () => ok(server));
+  });
+}
 
-createServer((anfrage, antwort) => {
+function beantworte(anfrage, antwort) {
   const pfad = decodeURIComponent(new URL(anfrage.url, 'http://x').pathname);
   if (pfad === '/' || pfad === '/app') {
     antwort.writeHead(302, { Location: '/app/' });
@@ -43,4 +47,9 @@ createServer((anfrage, antwort) => {
   }
   antwort.writeHead(200, { 'Content-Type': TYPEN[extname(datei)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
   createReadStream(datei).pipe(antwort);
-}).listen(port, () => console.log(`Diktattrainer läuft auf http://localhost:${port}/`));
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const server = await starteServer();
+  console.log(`Diktattrainer läuft auf http://localhost:${server.address().port}/`);
+}

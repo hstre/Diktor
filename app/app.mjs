@@ -1,28 +1,54 @@
 import { waehleHobby, belegungen, rendere, findeHobby, ERSATZ_HOBBY } from '../src/vorlage.mjs';
 import { markiereEingabe, markiereLoesung } from '../src/vergleich.mjs';
 import { diagnostiziere, waehleHinweis } from '../src/diagnose.mjs';
+import { erstelleVersuch } from '../src/beobachtung.mjs';
+import { interpretiereVersuch } from '../src/interpretation.mjs';
+import { leseLerndatei, fuehreZusammen, erzeugeExport } from '../src/lerndatei.mjs';
 import { ladeDaten } from './daten.mjs';
 import { erstelleSprecher, TEMPO } from './sprache.mjs';
-import * as speicher from './speicher.mjs';
+import * as einstellungen from './einstellungen.mjs';
+import { oeffneLernspeicher } from './lernspeicher.mjs';
 import { h, segmentKnoten } from './dom.mjs';
+import { ANWENDUNG } from './version.mjs';
 
 const wurzel = document.getElementById('app');
 const sprecher = erstelleSprecher();
 let daten = null;
 let diktat = null; // laufendes Diktat
+const lern = { speicher: null, bestand: null, hinweise: [], dauerhaft: null };
+
+const LEERES_PROFIL = { vorname: null, freunde: [], hobbys: [], pronomen: null, klasse: null };
+const profil = () => ({ ...LEERES_PROFIL, ...(lern.bestand?.profil ?? {}) });
 
 const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
 
+let ansichten = 0;
 function zeige(...knoten) {
   sprecher.stop();
   wurzel.replaceChildren(...knoten);
+  // Zähler für automatische Tests: Jede neue Ansicht erhöht ihn.
+  wurzel.dataset.ansicht = String(++ansichten);
   window.scrollTo(0, 0);
 }
+
+const NAVIGATION = [
+  ['Diktate', () => zeigeAuswahl()],
+  ['Lerndatei', () => zeigeLerndatei()],
+  ['Profil', () => zeigeProfil()],
+];
 
 function rahmen(bereich, ...inhalt) {
   return h('main', { class: 'karte' },
     h('header', { class: 'kopf' }, h('span', { class: 'marke' }, 'Diktattrainer'), h('span', {}, bereich)),
     ...inhalt);
+}
+
+/** Rahmen mit Navigation für die Übersichtsseiten (nicht während eines Diktats). */
+function seite(bereich, aktiv, ...inhalt) {
+  const nav = h('nav', { class: 'navigation' }, NAVIGATION.map(([name, ziel]) =>
+    h('button', { class: name === aktiv ? 'aktiv' : '', 'aria-current': name === aktiv ? 'page' : null, onclick: ziel }, name)));
+  const hinweise = lern.hinweise.map((t) => h('p', { class: 'kasten hinweis klein' }, t));
+  return rahmen(bereich, nav, ...hinweise, ...inhalt);
 }
 
 // ---------- Start ----------
@@ -35,8 +61,14 @@ async function start() {
     wurzel.replaceChildren(rahmen('Fehler', h('h1', {}, 'Das hat nicht geklappt'), h('p', {}, e.message)));
     return;
   }
-  const p = speicher.ladeProfil();
-  if (p.vorname || p.hobbys.length) zeigeAuswahl(); else zeigeProfil();
+  const geoeffnet = await oeffneLernspeicher();
+  lern.speicher = geoeffnet.speicher;
+  lern.hinweise = geoeffnet.hinweise;
+  lern.dauerhaft = geoeffnet.dauerhaft;
+  lern.bestand = await lern.speicher.ladeBestand();
+  lern.letzterExport = await lern.speicher.meta('letzter_export');
+  const p = profil();
+  if (p.vorname || p.hobbys.length || lern.bestand.versuche.length) zeigeAuswahl(); else zeigeProfil();
 }
 
 // ---------- Profil ----------
@@ -54,7 +86,7 @@ function auswahlFeld(beschriftung, name, optionen, wert) {
 }
 
 function zeigeProfil() {
-  const p = speicher.ladeProfil();
+  const p = profil();
   const form = h('form', { class: 'formular' },
     feld('Vorname', 'vorname', p.vorname, { autocapitalize: 'words' }),
     feld('Freunde', 'freunde', p.freunde.join(', '), { placeholder: 'z. B. Ben, Ana', autocapitalize: 'words' }),
@@ -65,25 +97,28 @@ function zeigeProfil() {
       [['', 'keine Angabe'], ...[3, 4, 5, 6].map((k) => [String(k), `Klasse ${k}`])], p.klasse ? String(p.klasse) : ''),
     h('button', { class: 'primaer', type: 'submit' }, 'Weiter'));
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     const liste = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-    speicher.speichereProfil({
+    const neu = {
       vorname: String(f.get('vorname') ?? '').trim() || null,
       freunde: liste(f.get('freunde')),
       hobbys: liste(f.get('hobbys')),
       pronomen: f.get('pronomen') || null,
       klasse: Number(f.get('klasse')) || null,
-    });
+    };
+    await lern.speicher.setzeMeta('profil', neu);
+    lern.bestand.profil = neu;
     zeigeAuswahl();
   });
 
-  zeige(rahmen('Profil',
+  zeige(seite('Profil', 'Profil',
     h('h1', {}, 'Deine Diktate'),
     h('p', { class: 'unterzeile' }, 'Wovon sollen deine Geschichten handeln?'),
     form,
-    h('p', { class: 'notiz' }, 'Alle Angaben sind freiwillig und bleiben auf diesem Gerät.')));
+    h('button', { class: 'sekundaer', onclick: () => zeigeLerndatei() }, 'Lerndatei öffnen'),
+    h('p', { class: 'notiz' }, 'Alle Angaben sind freiwillig und bleiben auf diesem Gerät. Sie werden getrennt vom Lernverlauf gespeichert.')));
 }
 
 // ---------- Auswahl ----------
@@ -94,7 +129,7 @@ function themen(vorlage) {
 }
 
 function zeigeAuswahl() {
-  const p = speicher.ladeProfil();
+  const p = profil();
   let liste = daten.vorlagen;
   if (p.klasse) {
     const passend = liste.filter((v) => v.klassenstufen.includes(p.klasse));
@@ -103,7 +138,7 @@ function zeigeAuswahl() {
   const erkannt = p.hobbys.map((x) => findeHobby(x, daten.hobbys)).filter(Boolean);
   const unbekannt = p.hobbys.filter((x) => !findeHobby(x, daten.hobbys));
 
-  zeige(rahmen('Deutsch',
+  zeige(seite('Deutsch', 'Diktate',
     h('h1', {}, p.vorname ? `Hallo ${p.vorname}!` : 'Diktat wählen'),
     h('p', { class: 'unterzeile' }, 'Welches Diktat möchtest du schreiben?'),
     h('div', { class: 'liste' }, liste.map((v) =>
@@ -113,14 +148,13 @@ function zeigeAuswahl() {
         h('span', { class: 'klein' }, `Klasse ${Math.min(...v.klassenstufen)}–${Math.max(...v.klassenstufen)}`)))),
     erkannt.length || unbekannt.length ? h('p', { class: 'notiz' },
       erkannt.length ? `Deine Geschichten handeln von: ${[...new Set(erkannt.map((x) => x.name))].join(', ')}. ` : '',
-      unbekannt.length ? `Zu „${unbekannt.join('“, „')}“ gibt es noch keine Geschichten.` : '') : null,
-    h('button', { class: 'sekundaer', onclick: zeigeProfil }, 'Profil ändern')));
+      unbekannt.length ? `Zu „${unbekannt.join('“, „')}“ gibt es noch keine Geschichten.` : '') : null));
 }
 
 // ---------- Diktat ----------
 
 function starteDiktat(vorlage) {
-  const p = speicher.ladeProfil();
+  const p = profil();
   const ersatz = daten.hobbys.find((x) => x.id === ERSATZ_HOBBY);
   const moeglich = p.hobbys
     .map((x) => findeHobby(x, daten.hobbys))
@@ -131,16 +165,16 @@ function starteDiktat(vorlage) {
     hobby: wahl.hobby,
     belegung: zufall(wahl.belegungen),
   });
-  diktat = { vorlage, fassung, index: 0, ergebnisse: [] };
+  diktat = { vorlage, fassung, index: 0, versuche: [], namen: [p.vorname, ...p.freunde].filter(Boolean) };
   zeigeSatz();
 }
 
 function neuerSatzzustand() {
-  return { abschnitt: -1, zuletzt: null, versuche: 0, erster: null, letzter: null, behoben: [], pruefungen: [], loesung: false, fertig: false };
+  return { beginn: new Date().toISOString(), abschnitt: -1, zuletzt: null, versuche: 0, letzter: null, pruefungen: [], loesung: false, fertig: false };
 }
 
 function tempo() {
-  return speicher.ladeEinstellungen().langsam ? TEMPO.langsam : TEMPO.normal;
+  return einstellungen.ladeEinstellungen().langsam ? TEMPO.langsam : TEMPO.normal;
 }
 
 function zeigeSatz() {
@@ -175,8 +209,8 @@ function zeigeSatz() {
     else sprich(satz.abschnitte[z.zuletzt], z.zuletzt);
   };
 
-  const langsam = h('input', { type: 'checkbox', checked: speicher.ladeEinstellungen().langsam });
-  langsam.addEventListener('change', () => speicher.speichereEinstellungen({ ...speicher.ladeEinstellungen(), langsam: langsam.checked }));
+  const langsam = h('input', { type: 'checkbox', checked: einstellungen.ladeEinstellungen().langsam });
+  langsam.addEventListener('change', () => einstellungen.speichereEinstellungen({ ...einstellungen.ladeEinstellungen(), langsam: langsam.checked }));
 
   const eingabe = h('textarea', {
     id: 'eingabe', rows: 3,
@@ -197,13 +231,10 @@ function zeigeSatz() {
     }
     const diagnose = diagnostiziere(satz, text);
     const hinweis = waehleHinweis(diagnose, daten.lernzieleById);
-    const ergebnis = diagnose.vergleich;
     z.versuche++;
-    z.erster ??= ergebnis;
-    z.letzter = { ergebnis, text, diagnose, hinweis };
+    z.letzter = { ergebnis: diagnose.vergleich, text, diagnose, hinweis };
     z.pruefungen.push({ diagnose, hinweis });
-    ergebnis.stellen.forEach((s, i) => { if (s.korrekt) z.behoben[i] = true; });
-    if (ergebnis.korrekt) z.fertig = true;
+    if (diagnose.korrekt) z.fertig = true;
     aktualisiere();
   }
 
@@ -213,8 +244,8 @@ function zeigeSatz() {
     aktualisiere();
   }
 
-  function weiter() {
-    halteFest(satz, z);
+  async function weiter() {
+    await halteFest(z);
     diktat.index++;
     if (diktat.index >= anzahl) zeigeEnde();
     else { zeigeSatz(); }
@@ -284,61 +315,148 @@ function weiterKnopf(weiter) {
   return h('button', { class: 'primaer', onclick: weiter }, letzter ? 'Diktat abschließen' : 'Nächster Satz');
 }
 
-// Hält pro Übungsstelle fest, wie sie gelungen ist (Konzept S. 3 und 5).
-function halteFest(satz, z) {
-  const datum = new Date().toISOString();
-  const versuche = satz.stellen.map((stelle, i) => {
-    let ergebnis;
-    if (z.erster?.stellen[i].korrekt) ergebnis = 'auf_anhieb';
-    else if (z.behoben[i]) ergebnis = 'nach_hinweis';
-    else ergebnis = 'loesung_gezeigt';
-    return {
-      id: speicher.neueKennung(),
-      lernziel: stelle.lernziel,
-      vorlage: diktat.vorlage.id,
-      satz: diktat.index,
-      wort: stelle.wort,
-      datum,
-      ergebnis,
-    };
+// Speichert die Beobachtung zu diesem Satz in der Lerndatei.
+async function halteFest(z) {
+  const versuch = erstelleVersuch({
+    id: neueKennung(),
+    fassung: diktat.fassung,
+    satzIndex: diktat.index,
+    pruefungen: z.pruefungen,
+    loesungGezeigt: z.loesung,
+    beginn: z.beginn,
+    ende: new Date().toISOString(),
+    anwendung: ANWENDUNG,
+    namen: diktat.namen,
   });
-  diktat.ergebnisse.push(...versuche);
-  speicher.fuegeVersucheHinzu(versuche);
+  diktat.versuche.push(versuch);
+  try {
+    await lern.speicher.fuegeVersuchHinzu(versuch);
+    lern.bestand.versuche.push(versuch);
+  } catch {
+    lern.hinweise = ['Ein Ergebnis konnte nicht gespeichert werden. Exportiere die Lerndatei zur Sicherheit.'];
+  }
+}
+
+function neueKennung() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 // ---------- Abschluss ----------
 
-const ERGEBNIS_TEXT = {
-  auf_anhieb: 'auf Anhieb richtig',
-  nach_hinweis: 'nach Hinweis richtig',
-  loesung_gezeigt: 'mit Lösung',
+export const VERLAUF_TEXT = {
+  selbststaendig: 'selbstständig richtig',
+  verbessert_nach_markierung: 'nach Markierung selbst verbessert',
+  verbessert_nach_hinweis: 'mit Hinweis verbessert',
+  verbessert_ohne_hilfe: 'selbst verbessert',
+  loesung: 'mit Lösung',
+  offen: 'nicht abgeschlossen',
+  unklar: 'nicht eindeutig',
 };
 
 function zeigeEnde() {
   const nachLernziel = new Map();
-  for (const e of diktat.ergebnisse) {
-    const liste = nachLernziel.get(e.lernziel) ?? [];
-    liste.push(e);
-    nachLernziel.set(e.lernziel, liste);
+  for (const e of diktat.versuche.flatMap(interpretiereVersuch)) {
+    if (!nachLernziel.has(e.lernziel)) nachLernziel.set(e.lernziel, []);
+    nachLernziel.get(e.lernziel).push(e);
   }
   const zeilen = [...nachLernziel].map(([id, liste]) => {
-    const anzahl = (art) => liste.filter((e) => e.ergebnis === art).length;
-    const sicher = anzahl('auf_anhieb') === liste.length;
-    return h('div', { class: `kasten ${sicher ? 'gut' : 'hinweis'}` },
-      // Ob ein Lernziel „sicher“ ist, zeigt erst der Lernstand über mehrere Diktate.
-      h('span', { class: 'klein' }, sicher ? 'Heute auf Anhieb richtig' : 'Noch einmal üben'),
+    const anzahl = (art) => liste.filter((e) => e.verlauf === art).length;
+    const allesSelbst = anzahl('selbststaendig') === liste.length;
+    return h('div', { class: `kasten ${allesSelbst ? 'gut' : 'hinweis'}` },
+      // Ob ein Lernziel „sicher“ ist, zeigt erst der Lernstand über mehrere Übungen.
+      h('span', { class: 'klein' }, allesSelbst ? 'Heute selbstständig richtig' : 'Noch einmal üben'),
       h('strong', {}, daten.lernzieleById.get(id)?.titel ?? id),
-      h('p', { class: 'klein' }, Object.keys(ERGEBNIS_TEXT)
+      h('p', { class: 'klein' }, Object.keys(VERLAUF_TEXT)
         .filter((art) => anzahl(art))
-        .map((art) => `${anzahl(art)} × ${ERGEBNIS_TEXT[art]}`).join(' · ')));
+        .map((art) => `${anzahl(art)} × ${VERLAUF_TEXT[art]}`).join(' · ')));
   });
 
-  zeige(rahmen('Deutsch',
+  zeige(seite('Deutsch', null,
     h('h1', {}, 'Geschafft!'),
     h('p', { class: 'unterzeile' }, `Du hast „${diktat.fassung.titel}“ fertig geschrieben.`),
     ...zeilen,
-    h('button', { class: 'primaer', onclick: zeigeAuswahl }, 'Noch ein Diktat'),
-    h('button', { class: 'sekundaer', onclick: zeigeProfil }, 'Profil ändern')));
+    h('button', { class: 'primaer', onclick: zeigeAuswahl }, 'Noch ein Diktat')));
+}
+
+// ---------- Lerndatei ----------
+
+const FACHNAME = { deutsch: 'Deutsch', mathematik: 'Mathematik', englisch: 'Englisch' };
+
+function ladeHerunter(dateiname, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = h('a', { href: url, download: dateiname });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function berichtText(bericht) {
+  const zeilen = [`${bericht.neu} neue Versuche übernommen, ${bericht.vorhanden} waren schon vorhanden.`];
+  if (bericht.konflikte) zeilen.push(`${bericht.konflikte} Einträge haben dieselbe Kennung, aber einen anderen Inhalt. Die vorhandenen bleiben unverändert, die abweichenden werden getrennt aufbewahrt.`);
+  if (bericht.lerner === 'uebernommen') zeilen.push('Die Lerndatei ist jetzt mit diesem Gerät verbunden.');
+  if (bericht.profil === 'uebernommen') zeilen.push('Das Profil wurde übernommen.');
+  if (bericht.profil === 'abweichend_beibehalten') zeilen.push('Das Profil in der Datei weicht ab. Dein Profil auf diesem Gerät bleibt unverändert.');
+  for (const a of bericht.auswertungen) zeilen.push(`Auswertung ${FACHNAME[a.fach] ?? a.fach}: ${a.aenderung === 'aktualisiert' ? 'aktualisiert (neuere Fassung)' : a.aenderung === 'uebernommen' ? 'übernommen' : 'beibehalten (vorhandene ist neuer)'}.`);
+  for (const z of bericht.zusatz) zeilen.push(`Zusatzdaten „${z.feld}“: ${z.aenderung === 'uebernommen' ? 'übernommen' : 'vorhandene beibehalten'}.`);
+  return zeilen;
+}
+
+function zeigeLerndatei(meldung = null) {
+  const b = lern.bestand;
+  const nachFach = new Map();
+  for (const v of b.versuche) nachFach.set(v.fach, (nachFach.get(v.fach) ?? 0) + 1);
+  const letzterExport = lern.letzterExport;
+
+  const inhalt = nachFach.size
+    ? [...nachFach].map(([fach, n]) => h('li', {}, `${FACHNAME[fach] ?? fach}: ${n} ${n === 1 ? 'Versuch' : 'Versuche'}`,
+        fach === 'deutsch' ? null : h('span', { class: 'klein' }, ' – aus einer anderen Anwendung. Diktor zeigt sie nicht an, bewahrt sie aber auf.')))
+    : [h('li', {}, 'Noch keine Versuche.')];
+
+  let speicherText;
+  if (lern.speicher.art !== 'indexeddb') speicherText = 'Achtung: Dieser Browser speichert nicht dauerhaft. Exportiere die Lerndatei, bevor du die App schließt.';
+  else if (lern.dauerhaft) speicherText = 'Gespeichert auf diesem Gerät. Der Browser hat zugesagt, die Daten nicht von sich aus zu löschen.';
+  else speicherText = 'Gespeichert auf diesem Gerät. Der Browser kann die Daten löschen, wenn wenig Speicher frei ist oder die App lange nicht benutzt wird. Exportiere die Lerndatei deshalb regelmäßig.';
+
+  const mitProfil = h('input', { type: 'checkbox', checked: true });
+  const datei = h('input', { type: 'file', accept: '.json,application/json', class: 'versteckt', id: 'lerndatei-datei' });
+  datei.addEventListener('change', async () => {
+    const f = datei.files?.[0];
+    if (!f) return;
+    const gelesen = leseLerndatei(await f.text());
+    if (gelesen.fehler) return zeigeLerndatei({ art: 'fehler', titel: 'Die Datei wurde nicht übernommen', zeilen: gelesen.fehler.slice(0, 5) });
+    const r = fuehreZusammen(lern.bestand, gelesen.daten);
+    if (r.fehler) return zeigeLerndatei({ art: 'fehler', titel: 'Die Datei wurde nicht übernommen', zeilen: r.fehler });
+    await lern.speicher.schreibeBestand(r.bestand);
+    lern.bestand = await lern.speicher.ladeBestand();
+    zeigeLerndatei({ art: 'gut', titel: 'Lerndatei zusammengeführt', zeilen: berichtText(r.bericht) });
+  });
+
+  const exportiere = async () => {
+    const jetzt = new Date().toISOString();
+    const inhalt = erzeugeExport(lern.bestand, { mitProfil: mitProfil.checked, jetzt, anwendung: ANWENDUNG });
+    ladeHerunter(`lerndatei-${jetzt.slice(0, 10)}.json`, JSON.stringify(inhalt, null, 2));
+    await lern.speicher.setzeMeta('letzter_export', jetzt);
+    lern.letzterExport = jetzt;
+    zeigeLerndatei({ art: 'gut', titel: 'Lerndatei exportiert', zeilen: ['Bewahre die Datei gut auf. Auf einem anderen Gerät kannst du sie hier wieder öffnen.'] });
+  };
+
+  zeige(seite('Lerndatei', 'Lerndatei',
+    h('h1', {}, 'Deine Lerndatei'),
+    h('p', { class: 'unterzeile' }, 'Hier steht, was du geübt hast. Die Datei bleibt auf diesem Gerät, bis du sie selbst exportierst.'),
+    meldung ? h('div', { class: `kasten ${meldung.art === 'fehler' ? 'hinweis' : 'gut'}` },
+      h('strong', {}, meldung.titel), meldung.zeilen.map((z) => h('p', {}, z))) : null,
+    h('ul', { class: 'inhalt' }, inhalt),
+    b.konflikte.length ? h('p', { class: 'klein' }, `${b.konflikte.length} abweichende Einträge aus früheren Zusammenführungen sind getrennt aufbewahrt.`) : null,
+    h('p', { class: 'klein' }, speicherText),
+    letzterExport ? h('p', { class: 'klein' }, `Zuletzt exportiert am ${new Date(letzterExport).toLocaleDateString('de-DE')}.`) : null,
+    h('h2', {}, 'Exportieren'),
+    h('label', { class: 'schalter' }, mitProfil, ' Name, Freunde und Hobbys mitnehmen'),
+    h('button', { class: 'primaer', onclick: exportiere }, 'Lerndatei exportieren'),
+    h('h2', {}, 'Öffnen und zusammenführen'),
+    h('p', { class: 'klein' }, 'Versuche aus der Datei werden ergänzt. Was schon da ist, wird nicht verdoppelt und nicht überschrieben.'),
+    datei,
+    h('label', { for: 'lerndatei-datei', class: 'knopf breit dateiknopf', role: 'button', tabindex: '0' }, 'Lerndatei öffnen')));
 }
 
 start();
