@@ -6,6 +6,64 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Issue #1, Schritt 1: Fehler präziser zuordnen
+
+Auftrag: [Issue #1](https://github.com/hstre/Diktor/issues/1) bzw. `AUFTRAG.md`.
+
+### Ausgangsfehler (reproduziert)
+
+Eingabe „Mira hofft, **Dass** das Tor, …“. Der bisherige Code setzte die Übungsstelle „dass“ auf falsch und gab den das/dass-Hinweis aus:
+
+```
+Stellen: dass:false das:true das:true
+Hinweis: Schau dir „Dass“ noch einmal an. Kannst du das Wort durch „dieses“ oder „welches“ ersetzen? …
+```
+
+Ursache: `vergleiche()` kannte nur „Token gleich / nicht gleich“. Eine Stelle galt schon bei abweichender Großschreibung als falsch. Jede falsche Stelle bekam dann den Hinweis ihres Lernziels.
+
+### Gebaut
+
+- **Regressionstest zuerst** (`tests/diagnose.test.mjs`). Vor der Umsetzung schlug er fehl.
+- **`src/diagnose.mjs`** mit versionierten Regeln `diktor.diagnose` v1:
+  - `bewerteStelle(lernziel, soll, ist)` liefert drei Werte:
+    - `befund`: richtig | gross_klein | verwechslung | falsch | fehlt
+    - `bewertung` bezogen auf das Lernziel: erfuellt | verfehlt | unklar
+    - `ursache`, oder `null`, wenn sie offen bleibt
+  - Großschreibung allein verschlechtert die Bewertung von das/dass nicht.
+  - Bei den Doppelkonsonanten wird zwischen fehlender Verdopplung, überzähliger Verdopplung und einem anderen Fehler im Wort unterschieden.
+  - `diagnostiziere(satz, eingabe)` liefert die Stellen samt Bewertung, die Abweichungen außerhalb der Stellen und alle Fehler in Satzreihenfolge.
+  - `waehleHinweis()` wählt genau **einen** gezielten Hinweis. Vorrang hat die erste Stelle mit verfehltem Lernziel, sonst gilt der erste Fehler im Satz. Der Hinweis nennt den Ort („nach dem Komma“, „am Satzanfang“, „nach ‚hofft‘“) und hat ein **Ziel** (`{teil}` oder `{abweichung}`). Alle Fehler werden weiterhin markiert.
+- **Stabile Kennungen für Übungsstellen** in `rendere()`:
+  - `v1, v2 …` für Stellen aus dem Vorlagentext
+  - `l.<lücke>` für Hobbywörter in Lücken
+  - `p.<hobby>.<phrase>.<n>` für Markierungen in Hobbywendungen
+  - Jeder Satz hat außerdem eine Aufgabenkennung `diktor.<vorlage>.s<n>`.
+- **Persönliche Bereiche** (Namen, Pronomen) werden in `rendere()` als `persoenlich` markiert.
+- **`src/beobachtung.mjs`**: Pro Übungsstelle werden alle Antworten festgehalten, außerdem jede gesehene Hilfe. Hilfen sind `markierung`, `gezielter_hinweis` (mit Hinweisart) und `loesung`, jeweils mit der Prüfung, nach der sie angezeigt wurde. Namen werden geschwärzt.
+- Die App nutzt die neue Diagnose für Hinweise und Markierungen.
+
+### Getestet (automatisiert, 43 Tests grün)
+
+- Regression „Dass“ → „Schau dir die Groß- und Kleinschreibung nach dem Komma an.“, Stelle `bewertung: erfuellt`
+- Echte Verwechslung (das ↔ dass, auch „Das“ statt „dass“), fehlendes Wort innerhalb und außerhalb einer Stelle, zusätzliches Wort, fehlendes Komma, falsches Satzzeichen, Großschreibung am Satzanfang, Rechtschreibfehler außerhalb einer Stelle, Doppelkonsonanten
+- Mehrere Fehler in einem Satz. Der Hinweis gilt der ersten verfehlten Stelle. Fehlt das Komma in der Eingabe, sagt der Hinweis nicht „nach dem Komma“.
+- **Zwei Fehler, ein gezielter Hinweis, beide verbessert:** Gespeichert wird, dass Stelle `v1` den Hinweis bekam und Stelle `v3` nur die Markierung.
+- Namen erscheinen nirgends im gespeicherten Versuch, auch nicht, wenn das Kind einen Namen falsch schreibt.
+- Browser (simuliert, iPad-Emulation): Die App zeigt beim „Dass“-Fall den richtigen Hinweis und markiert nur „Dass“.
+
+### Grenzen der Diagnose
+
+- „Unklar“ ist gewollt häufig. Beispiele: Ein fehlendes Wort an einer Stelle (vielleicht nicht gehört), „dahs“ statt „dass“ oder „Waßer“ statt „Wasser“ (gehört zum Thema s-Laute).
+- Ein getrennt geschriebenes Wort („da ss“) wird als falsches Wort plus zusätzliches Wort erkannt, aber nicht zusammengeführt.
+- Ob ein Hinweis das Kind tatsächlich erreicht hat (gelesen, verstanden), lässt sich nicht beobachten. Gespeichert wird nur, dass er angezeigt wurde.
+- Die Ortsangabe ist bewusst einfach (Satzanfang, nach Komma/Doppelpunkt, nach dem vorherigen Wort). Sie kann einen Namen nennen. Das passiert nur in der Anzeige, nicht in der Lerndatei.
+
+### Nächste Sitzung
+
+Schritt 2 (Lerndatei). Die App speichert noch im alten Format (`localStorage`, Funktion `halteFest` in `app/app.mjs`). Das wird durch `erstelleVersuch()` und IndexedDB ersetzt.
+
+---
+
 ## 2026-12-11 – Diktatansicht mit Vorlesen und Textvergleich
 
 Commit `4d9a5fb`

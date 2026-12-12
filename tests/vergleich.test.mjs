@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeDaten } from '../tools/daten.mjs';
 import { rendere, waehleHobby } from '../src/vorlage.mjs';
-import { vergleiche, waehleHinweis, markiereEingabe, markiereLoesung, zerlegeInToken } from '../src/vergleich.mjs';
+import { vergleiche, markiereEingabe, markiereLoesung, zerlegeInToken } from '../src/vergleich.mjs';
 
 const daten = ladeDaten();
 const ersatz = daten.hobbys.find((h) => h.id === 'allgemein');
@@ -26,14 +26,11 @@ test('richtige Eingabe, auch mit abweichenden Leerzeichen', () => {
   assert.ok(e.stellen.every((s) => s.korrekt));
 });
 
-test('„das“ statt „dass“ wird der Konjunktion zugeordnet', () => {
+test('„das“ statt „dass“ betrifft die erste Übungsstelle', () => {
   const e = vergleiche(dassSatz, 'Mira hofft, das das Tor, das die beiden aufgebaut haben, beim ersten Schuss stehen bleibt.');
   assert.equal(e.korrekt, false);
   assert.deepEqual(e.stellen.map((s) => s.korrekt), [false, true, true]);
   assert.equal(e.stellen[0].geschrieben, 'das');
-  const hinweis = waehleHinweis(e, daten.lernzieleById);
-  assert.equal(hinweis.lernziel, 'deutsch.rechtschreibung.das-dass.konjunktion');
-  assert.match(hinweis.text, /^Schau dir „das“ noch einmal an\. Kannst du/);
 });
 
 test('„dass“ statt Relativpronomen „das“', () => {
@@ -41,26 +38,23 @@ test('„dass“ statt Relativpronomen „das“', () => {
   assert.deepEqual(e.stellen.map((s) => s.korrekt), [true, true, false]);
 });
 
-test('Fehler außerhalb einer Übungsstelle wird markiert, aber keinem Lernziel zugeordnet', () => {
+test('Fehler außerhalb einer Übungsstelle betrifft keine Stelle', () => {
   const e = vergleiche(dassSatz, 'Mira hofft, dass das Tor, das die beiden aufgebaut haben, beim ersten Schus stehen bleibt.');
   assert.equal(e.korrekt, false);
   assert.ok(e.stellen.every((s) => s.korrekt));
   const falsch = e.schritte.filter((s) => s.typ === 'falsch');
   assert.deepEqual(falsch.map((s) => [s.ref.text, s.ein.text]), [['Schuss', 'Schus']]);
-  assert.equal(waehleHinweis(e, daten.lernzieleById).lernziel, null);
 });
 
 test('fehlendes Komma und fehlendes Wort', () => {
   const e = vergleiche(dassSatz, 'Mira hofft dass das Tor, das die beiden aufgebaut haben, beim Schuss stehen bleibt.');
   assert.deepEqual(e.schritte.filter((s) => s.typ === 'fehlt').map((s) => s.ref.text), [',', 'ersten']);
-  const nurKomma = vergleiche(dassSatz, 'Mira hofft dass das Tor, das die beiden aufgebaut haben, beim ersten Schuss stehen bleibt.');
-  assert.equal(waehleHinweis(nurKomma, daten.lernzieleById).text, 'Schau dir die Satzzeichen noch einmal an.');
 });
 
 test('nur Groß- und Kleinschreibung', () => {
   const e = vergleiche(dassSatz, 'mira hofft, dass das Tor, das die beiden aufgebaut haben, beim ersten Schuss stehen bleibt.');
   assert.equal(e.korrekt, false);
-  assert.equal(waehleHinweis(e, daten.lernzieleById).text, 'Achte auf die Groß- und Kleinschreibung.');
+  assert.deepEqual(e.schritte.filter((s) => s.typ === 'falsch').map((s) => s.nurGrossKlein), [true]);
 });
 
 test('Doppelkonsonant vergessen', () => {
@@ -73,7 +67,6 @@ test('ausgelassene Übungsstelle', () => {
   const s = satz('doppelkonsonanten-01', 'fussball', 4); // Das war ein toller Tag!
   const e = vergleiche(s, 'Das war ein Tag!');
   assert.deepEqual(e.stellen.map((x) => x.korrekt), [false]);
-  assert.match(waehleHinweis(e, daten.lernzieleById).text, /^An der markierten Stelle fehlt etwas\./);
 });
 
 test('zulässige Variante gilt als richtig', () => {

@@ -11,7 +11,12 @@ function normalisiereToken(t) {
 }
 
 export function zerlegeInToken(text) {
-  return [...text.matchAll(TOKEN)].map((m) => ({ text: m[0], start: m.index, ende: m.index + m[0].length }));
+  return [...text.matchAll(TOKEN)].map((m, index) => ({ text: m[0], start: m.index, ende: m.index + m[0].length, index }));
+}
+
+/** Wort (true) oder Satzzeichen (false). */
+export function istWort(token) {
+  return WORT.test(token);
 }
 
 function levenshtein(a, b) {
@@ -105,26 +110,6 @@ export function vergleiche(satz, eingabe) {
   });
 
   return { korrekt, variante, schritte, stellen };
-}
-
-/** Wählt den ersten Hinweis für das Kind. Verrät die Lösung nicht. */
-export function waehleHinweis(ergebnis, lernzieleById) {
-  if (ergebnis.korrekt) return null;
-  const stelle = ergebnis.stellen.find((s) => !s.korrekt);
-  if (stelle) {
-    const lernziel = lernzieleById.get(stelle.lernziel);
-    const blick = stelle.geschrieben ? `Schau dir „${stelle.geschrieben}“ noch einmal an.` : 'An der markierten Stelle fehlt etwas.';
-    return { text: `${blick} ${lernziel?.hinweis ?? ''}`.trim(), lernziel: stelle.lernziel };
-  }
-  const fehler = ergebnis.schritte.filter((s) => s.typ !== 'gleich');
-  const istZeichen = (s) => !WORT.test((s.ref ?? s.ein).text);
-  let text;
-  if (fehler.every((s) => s.typ === 'falsch' && s.nurGrossKlein)) text = 'Achte auf die Groß- und Kleinschreibung.';
-  else if (fehler.every(istZeichen)) text = 'Schau dir die Satzzeichen noch einmal an.';
-  else if (fehler.every((s) => s.typ === 'fehlt')) text = 'Da fehlt noch etwas. Hör dir den Satz noch einmal an.';
-  else if (fehler.every((s) => s.typ === 'zuviel')) text = 'Da steht etwas zu viel.';
-  else text = 'Schau dir die markierten Wörter noch einmal an.';
-  return { text, lernziel: null };
 }
 
 /**

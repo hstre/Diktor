@@ -1,5 +1,6 @@
 import { waehleHobby, belegungen, rendere, findeHobby, ERSATZ_HOBBY } from '../src/vorlage.mjs';
-import { vergleiche, waehleHinweis, markiereEingabe, markiereLoesung } from '../src/vergleich.mjs';
+import { markiereEingabe, markiereLoesung } from '../src/vergleich.mjs';
+import { diagnostiziere, waehleHinweis } from '../src/diagnose.mjs';
 import { ladeDaten } from './daten.mjs';
 import { erstelleSprecher, TEMPO } from './sprache.mjs';
 import * as speicher from './speicher.mjs';
@@ -135,7 +136,7 @@ function starteDiktat(vorlage) {
 }
 
 function neuerSatzzustand() {
-  return { abschnitt: -1, zuletzt: null, versuche: 0, erster: null, letzter: null, behoben: [], loesung: false, fertig: false };
+  return { abschnitt: -1, zuletzt: null, versuche: 0, erster: null, letzter: null, behoben: [], pruefungen: [], loesung: false, fertig: false };
 }
 
 function tempo() {
@@ -194,10 +195,13 @@ function zeigeSatz() {
       eingabe.focus();
       return;
     }
-    const ergebnis = vergleiche(satz, text);
+    const diagnose = diagnostiziere(satz, text);
+    const hinweis = waehleHinweis(diagnose, daten.lernzieleById);
+    const ergebnis = diagnose.vergleich;
     z.versuche++;
     z.erster ??= ergebnis;
-    z.letzter = { ergebnis, text };
+    z.letzter = { ergebnis, text, diagnose, hinweis };
+    z.pruefungen.push({ diagnose, hinweis });
     ergebnis.stellen.forEach((s, i) => { if (s.korrekt) z.behoben[i] = true; });
     if (ergebnis.korrekt) z.fertig = true;
     aktualisiere();
@@ -258,7 +262,7 @@ function zeigeRueckmeldung({ satz, z, eingabe, rueckmeldung, aktionen, pruefe, l
       letzter ? h('p', { class: 'klein' }, 'Dein Satz: ', segmentKnoten(markiereEingabe(letzter.text, letzter.ergebnis))) : null));
     knoepfe.push(weiterKnopf(weiter));
   } else {
-    const hinweis = waehleHinweis(letzter.ergebnis, daten.lernzieleById);
+    const hinweis = letzter.hinweis;
     kasten.push(
       h('h3', {}, 'Schau noch einmal hin'),
       h('div', { class: 'kasten hinweis' }, h('strong', {}, 'Hinweis'), h('p', {}, hinweis.text)),

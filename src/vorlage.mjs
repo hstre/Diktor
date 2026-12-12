@@ -119,18 +119,23 @@ function vervollstaendigeProfil(profil) {
 }
 
 // Wandelt Markup in Hobbyphrasen ([[wort|volle.lernziel.id]]) in Segmente um.
-// Markiert wird nur, was die Vorlage tatsächlich übt.
-function phrasenSegmente(text, geuebt) {
+// Markiert wird nur, was die Vorlage tatsächlich übt. „quelle“ ergibt die
+// stabile Kennung der Übungsstelle, z. B. p.fussball.aktivitaet_inf.1
+function phrasenSegmente(text, geuebt, quelle) {
+  let n = 0;
   return zerlege(text).map((t) => {
-    if (t.art === 'stelle') return { text: t.text, lernziel: geuebt.has(t.kuerzel) ? t.kuerzel : null };
+    if (t.art === 'stelle') {
+      n++;
+      return geuebt.has(t.kuerzel) ? { text: t.text, lernziel: t.kuerzel, teil: `${quelle}.${n}` } : { text: t.text, lernziel: null };
+    }
     if (t.art === 'text') return { text: t.text, lernziel: null };
     throw new Error(`Platzhalter sind in Hobbyphrasen nicht erlaubt: ${t.roh}`);
   });
 }
 
-function nomenSegmente(nomen, form, geuebt) {
+function nomenSegmente(nomen, form, geuebt, lueckenName) {
   const lernziel = (nomen.lernziele ?? []).find((l) => geuebt.has(l)) ?? null;
-  const wort = (text) => ({ text, lernziel });
+  const wort = (text) => (lernziel ? { text, lernziel, teil: `l.${lueckenName}` } : { text, lernziel: null });
   switch (form) {
     case 'sg': return [wort(nomen.wort)];
     case 'pl':
@@ -146,23 +151,26 @@ function nomenSegmente(nomen, form, geuebt) {
 function platzhalterSegmente(p, kontext) {
   const { profil, hobby, belegung, geuebt } = kontext;
   const einfach = (text) => [{ text, lernziel: null }];
+  // Namen und Pronomen sind persönliche Angaben. Sie werden markiert, damit
+  // sie nicht in den fachübergreifenden Lernverlauf gelangen.
+  const persoenlich = (text) => [{ text, lernziel: null, persoenlich: true }];
   switch (p.ref) {
-    case 'name': return einfach(profil.vorname);
-    case 'freund': return einfach(profil.freunde[0]);
+    case 'name': return persoenlich(profil.vorname);
+    case 'freund': return persoenlich(profil.freunde[0]);
     case 'pron': {
       const formen = PRONOMEN[profil.pronomen];
-      return einfach(formen ? formen[p.form] : profil.vorname);
+      return persoenlich(formen ? formen[p.form] : profil.vorname);
     }
-    case 'hobby': return phrasenSegmente(hobby.phrasen[p.form], geuebt);
+    case 'hobby': return phrasenSegmente(hobby.phrasen[p.form], geuebt, `p.${hobby.id}.${p.form}`);
     default: {
       const nomen = belegung[p.ref];
       if (!nomen) throw new Error(`Unbekannter Platzhalter: ${p.roh}`);
       if (p.unterref === 'handlung') {
         const h = nomen.handlung;
-        if (p.form === 'ergebnis_ns') return phrasenSegmente(h.ergebnis_ns, geuebt);
+        if (p.form === 'ergebnis_ns') return phrasenSegmente(h.ergebnis_ns, geuebt, `p.${hobby.id}.${nomen.id}.ergebnis_ns`);
         return einfach(h[p.form]);
       }
-      return nomenSegmente(nomen, p.form, geuebt);
+      return nomenSegmente(nomen, p.form, geuebt, p.ref);
     }
   }
 }
@@ -173,14 +181,17 @@ function grossAnfang(segmente) {
   return [{ ...erstes, text: erstes.text.charAt(0).toUpperCase() + erstes.text.slice(1) }, ...rest];
 }
 
-function segmenteFuerText(text, vorlage, kontext) {
+// zaehler nummeriert die Übungsstellen aus dem Vorlagentext (v1, v2, …) über
+// alle Abschnitte eines Satzes hinweg.
+function segmenteFuerText(text, vorlage, kontext, zaehler = { n: 0 }) {
   const segmente = [];
   for (const t of zerlege(text)) {
     if (t.art === 'text') segmente.push({ text: t.text, lernziel: null });
     else if (t.art === 'stelle') {
       const lernziel = vorlage.lernziele[t.kuerzel];
       if (!lernziel) throw new Error(`Vorlage ${vorlage.id}: unbekanntes Kürzel „${t.kuerzel}“.`);
-      segmente.push({ text: t.text, lernziel });
+      zaehler.n++;
+      segmente.push({ text: t.text, lernziel, teil: `v${zaehler.n}` });
     } else {
       const s = platzhalterSegmente(t, kontext);
       segmente.push(...(t.gross ? grossAnfang(s) : s));
@@ -192,38 +203,49 @@ function segmenteFuerText(text, vorlage, kontext) {
 function fuegeZusammen(segmente) {
   let text = '';
   const stellen = [];
+  const persoenlich = [];
   for (const s of segmente) {
-    if (s.lernziel) stellen.push({ start: text.length, ende: text.length + s.text.length, wort: s.text, lernziel: s.lernziel });
+    const start = text.length, ende = start + s.text.length;
+    if (s.lernziel) stellen.push({ start, ende, wort: s.text, lernziel: s.lernziel, teil: s.teil });
+    if (s.persoenlich && s.text) persoenlich.push({ start, ende });
     text += s.text;
   }
-  return { text, stellen };
+  return { text, stellen, persoenlich };
+}
+
+/** Stabile Kennung einer Aufgabe (eines Satzes einer Vorlage). */
+export function aufgabenId(vorlage, satzIndex) {
+  return `diktor.${vorlage.id}.s${satzIndex + 1}`;
 }
 
 /**
  * Erzeugt die verbindliche Fassung eines Diktats.
  * Ergebnis je Satz: text, abschnitte (zum Vorlesen), stellen (Übungsstellen
- * mit Zeichenposition und Lernziel) und zulässige varianten.
+ * mit Zeichenposition, Lernziel und stabiler Kennung „teil“), persoenlich
+ * (Bereiche mit Namen) und zulässige varianten.
  */
 export function rendere(vorlage, { profil, hobby, belegung = {} }) {
   const kontext = { profil: vervollstaendigeProfil(profil), hobby, belegung, geuebt: lernzielMenge(vorlage) };
 
-  const saetze = vorlage.saetze.map((satz) => {
+  const saetze = vorlage.saetze.map((satz, index) => {
     const abschnittsTexte = satz.text.split(ABSCHNITT_TRENNER).map((a) => a.trim()).filter(Boolean);
     const segmente = [];
+    const zaehler = { n: 0 };
     abschnittsTexte.forEach((a, i) => {
       if (i > 0) segmente.push({ text: ' ', lernziel: null });
-      segmente.push(...segmenteFuerText(a, vorlage, kontext));
+      segmente.push(...segmenteFuerText(a, vorlage, kontext, zaehler));
     });
-    const { text, stellen } = fuegeZusammen(segmente);
+    const { text, stellen, persoenlich } = fuegeZusammen(segmente);
     const abschnitte = abschnittsTexte.map((a) => fuegeZusammen(segmenteFuerText(a, vorlage, kontext)).text);
     const varianten = (satz.varianten ?? []).map((v) =>
       fuegeZusammen(segmenteFuerText(v.split(ABSCHNITT_TRENNER).map((a) => a.trim()).join(' '), vorlage, kontext)).text
     );
-    return { text, abschnitte, stellen, varianten };
+    return { aufgabe: aufgabenId(vorlage, index), text, abschnitte, stellen, persoenlich, varianten };
   });
 
   return {
     vorlage: vorlage.id,
+    vorlage_version: vorlage.version ?? 1,
     titel: vorlage.titel,
     hobby: hobby.id,
     woerter: Object.fromEntries(Object.entries(belegung).map(([k, n]) => [k, n.id])),
