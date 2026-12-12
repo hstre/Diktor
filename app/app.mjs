@@ -4,6 +4,7 @@ import { diagnostiziere, waehleHinweis } from '../src/diagnose.mjs';
 import { erstelleVersuch } from '../src/beobachtung.mjs';
 import { interpretiereVersuch } from '../src/interpretation.mjs';
 import { leseLerndatei, fuehreZusammen, erzeugeExport } from '../src/lerndatei.mjs';
+import { berechneLernstand, empfehle, auswertungFuerLerndatei } from '../src/lernstand.mjs';
 import { ladeDaten } from './daten.mjs';
 import { erstelleSprecher, TEMPO } from './sprache.mjs';
 import * as einstellungen from './einstellungen.mjs';
@@ -33,6 +34,7 @@ function zeige(...knoten) {
 
 const NAVIGATION = [
   ['Diktate', () => zeigeAuswahl()],
+  ['Lernstand', () => zeigeLernstand()],
   ['Lerndatei', () => zeigeLerndatei()],
   ['Profil', () => zeigeProfil()],
 ];
@@ -140,6 +142,7 @@ function zeigeAuswahl() {
 
   zeige(seite('Deutsch', 'Diktate',
     h('h1', {}, p.vorname ? `Hallo ${p.vorname}!` : 'Diktat wählen'),
+    empfehlungsKarte(),
     h('p', { class: 'unterzeile' }, 'Welches Diktat möchtest du schreiben?'),
     h('div', { class: 'liste' }, liste.map((v) =>
       h('button', { class: 'auswahl', onclick: () => starteDiktat(v) },
@@ -375,7 +378,88 @@ function zeigeEnde() {
     h('h1', {}, 'Geschafft!'),
     h('p', { class: 'unterzeile' }, `Du hast „${diktat.fassung.titel}“ fertig geschrieben.`),
     ...zeilen,
-    h('button', { class: 'primaer', onclick: zeigeAuswahl }, 'Noch ein Diktat')));
+    empfehlungsKarte(),
+    h('button', { class: 'sekundaer', onclick: zeigeAuswahl }, 'Andere Diktate')));
+}
+
+// ---------- Lernstand ----------
+
+const aktuellerLernstand = () => berechneLernstand(lern.bestand.versuche, [...daten.lernzieleById.values()]);
+
+function vorschlaege(anzahl = 1) {
+  return empfehle(aktuellerLernstand(), daten.vorlagen, daten.lernzieleById, { klasse: profil().klasse, versuche: lern.bestand.versuche, anzahl });
+}
+
+function datumText(tag) {
+  const [j, m, d] = tag.split('-').map(Number);
+  return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Karte „Als Nächstes“ mit Grund und Startknopf. */
+function empfehlungsKarte() {
+  const [v] = vorschlaege(1);
+  const vorlage = v && daten.vorlagen.find((x) => x.id === v.vorlage);
+  if (!vorlage) return null;
+  return h('div', { class: 'kasten empfehlung' },
+    h('span', { class: 'klein' }, v.faellig ? 'Als Nächstes' : `Als Nächstes (ab ${datumText(v.faellig_am)})`),
+    h('strong', {}, `${vorlage.titel} (${themen(vorlage)})`),
+    h('p', {}, v.grund),
+    h('button', { class: 'primaer', onclick: () => starteDiktat(vorlage) }, 'Dieses Diktat schreiben'));
+}
+
+const STATUS_GRUPPEN = [
+  ['gelingt', 'Das klappt schon', 'Mehrmals allein richtig, an verschiedenen Tagen und in verschiedenen Texten.'],
+  ['ueben', 'Das übst du gerade', 'Zuletzt war zweimal Hilfe nötig.'],
+  ['im_aufbau', 'Das übst du gerade', null],
+  ['zu_wenig_beobachtungen', 'Dazu gibt es noch zu wenige Übungen', 'Für eine Aussage braucht es mindestens zwei Übungen an zwei verschiedenen Tagen.'],
+  ['keine_beobachtung', 'Noch nicht geübt', null],
+];
+
+function zaehlerText(z) {
+  const teile = [
+    [z.selbststaendig, 'allein richtig'],
+    [z.markierung, 'nach Markierung verbessert'],
+    [z.hinweis, 'mit Hinweis verbessert'],
+    [z.loesung, 'Lösung angesehen'],
+    [z.offen, 'nicht beendet'],
+    [z.unklar, 'nicht eindeutig'],
+  ].filter(([n]) => n);
+  return teile.map(([n, t]) => `${n} × ${t}`).join(' · ');
+}
+
+function zeigeLernstand() {
+  const stand = aktuellerLernstand();
+  const gruppen = new Map();
+  // Ungeübtes nur zeigen, wenn es dafür ein Diktat in der passenden Klassenstufe gibt.
+  const klasse = profil().klasse;
+  const angeboten = new Set(daten.vorlagen
+    .filter((v) => !klasse || v.klassenstufen.includes(klasse))
+    .flatMap((v) => Object.values(v.lernziele)));
+  for (const [id, z] of Object.entries(stand.lernziele)) {
+    if (z.status === 'keine_beobachtung' && !angeboten.has(id)) continue;
+    const [, titel] = STATUS_GRUPPEN.find(([s]) => s === z.status);
+    if (!gruppen.has(titel)) gruppen.set(titel, []);
+    gruppen.get(titel).push([id, z]);
+  }
+  const abschnitte = [...new Set(STATUS_GRUPPEN.map(([, t]) => t))].filter((t) => gruppen.has(t)).map((titel) => {
+    const vorhanden = new Set(gruppen.get(titel).map(([, z]) => z.status));
+    const erklaerung = STATUS_GRUPPEN.find(([s, , e]) => e && vorhanden.has(s))?.[2];
+    return h('section', { class: 'lernstand-gruppe' },
+      h('h2', {}, titel),
+      erklaerung ? h('p', { class: 'klein' }, erklaerung) : null,
+      gruppen.get(titel).map(([id, z]) => h('div', { class: `kasten ${z.status === 'gelingt' ? 'gut' : z.status === 'ueben' ? 'hinweis' : 'neutral'}` },
+        h('strong', {}, daten.lernzieleById.get(id)?.titel ?? id),
+        z.gelegenheiten ? h('p', { class: 'klein' }, zaehlerText(z.zaehler)) : null,
+        z.status === 'gelingt' ? h('p', { class: 'klein' }, z.ausrutscher
+          ? 'Zuletzt war ein Fehler dabei. Bald noch einmal üben.'
+          : z.faellig ? 'Jetzt wiederholen.' : `Wiederholen ab ${datumText(z.faellig_am)}.`) : null)));
+  });
+
+  zeige(seite('Lernstand', 'Lernstand',
+    h('h1', {}, 'Dein Lernstand'),
+    empfehlungsKarte(),
+    ...abschnitte,
+    h('p', { class: 'notiz' }, 'Gezählt wird der erste Versuch je Satz und Tag. Wer einen Satz gleich noch einmal schreibt, übt – das zählt nicht als neuer Beleg.')));
 }
 
 // ---------- Lerndatei ----------
@@ -434,7 +518,7 @@ function zeigeLerndatei(meldung = null) {
 
   const exportiere = async () => {
     const jetzt = new Date().toISOString();
-    const inhalt = erzeugeExport(lern.bestand, { mitProfil: mitProfil.checked, jetzt, anwendung: ANWENDUNG });
+    const inhalt = erzeugeExport(lern.bestand, { mitProfil: mitProfil.checked, jetzt, anwendung: ANWENDUNG, auswertungen: { deutsch: auswertungFuerLerndatei(berechneLernstand(lern.bestand.versuche, [...daten.lernzieleById.values()], { jetzt })) } });
     ladeHerunter(`lerndatei-${jetzt.slice(0, 10)}.json`, JSON.stringify(inhalt, null, 2));
     await lern.speicher.setzeMeta('letzter_export', jetzt);
     lern.letzterExport = jetzt;

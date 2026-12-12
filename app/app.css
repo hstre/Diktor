@@ -149,3 +149,11 @@ button { font: 600 1rem var(--sans); cursor: pointer; min-height: 50px; border-r
 .inhalt li { margin: 4px 0; }
 .versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .dateiknopf { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+
+/* Lernstand und Empfehlung */
+.kasten.neutral { border: 1px solid var(--linie); }
+.kasten.empfehlung { background: var(--gruen-hell); border: 1px solid var(--gruen); margin-bottom: 18px; }
+.kasten.empfehlung strong { font-size: 1.1rem; margin-top: 2px; }
+.kasten.empfehlung .primaer { margin-top: 12px; }
+.lernstand-gruppe { margin-top: 22px; }
+.lernstand-gruppe h2 { margin-bottom: 0; }

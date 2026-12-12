@@ -6,6 +6,48 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Issue #1, Schritt 3: Lernstand und nächste Übung
+
+### Gebaut
+
+- **`src/lernstand.mjs`** mit versionierten Regeln `diktor.lernstand` v1. Die Regeln stehen in `docs/lerndatei.md` und im Code als Text.
+  - Gezählt wird in Gelegenheiten: Lernziel × Text × Tag.
+  - Nur der erste Versuch je Satz und Tag zählt.
+  - Die Bewertung läuft rückwärts von der neuesten Gelegenheit. Ein Ausrutscher wird übergangen, ältere Fehlschläge vor einem zweiten zählen nicht mehr für das Urteil.
+  - „Gelingt“ erst bei 2 selbstständigen Gelegenheiten an 2 Tagen in 2 Texten.
+  - Wiederholungsabstände 3 → 6 → 12 → 24 → 30 Tage, nach einem Ausrutscher 1 Tag.
+- **Zähler**, die selbstständig, nach Markierung, mit Hinweis, Lösung, nicht beendet und unklar trennen.
+- **Empfehlung** mit Priorität und kurzem Grund. Sie wählt die Vorlage, die am längsten nicht geschrieben wurde, und beachtet die Klassenstufe.
+- **App**:
+  - neue Seite „Lernstand“ mit den Gruppen „klappt schon“, „übst du gerade“, „zu wenige Übungen“, „noch nicht geübt“
+  - Karte „Als Nächstes“ auf Auswahl, Ende und Lernstand
+  - Der Export enthält `auswertungen.deutsch` mit Regeln, Version, Zeitpunkt und Belegen (Versuchs-IDs).
+- **Tests**:
+  - 22 Node-Tests mit simulierten Verläufen: einzelner Ausrutscher, mehrere Versuche am selben Satz, derselbe Text an mehreren Tagen, spätere Erfolge nach anfänglichen Schwierigkeiten, zwei Fehlschläge in Folge, wachsende Abstände, Altdaten, andere Fächer.
+  - 2 Browser-Tests: das „Dass“-Beispiel von der Eingabe bis zur Empfehlung und ein importierter Verlauf über drei Wochen.
+
+### Was nicht auf Anhieb ging
+
+- Die erste Fassung zählte einen Fehlschlag *vor* einer Erfolgsfolge als „Ausrutscher“. Das Kind hätte dann „Zuletzt war ein Fehler dabei“ gelesen, obwohl die letzten zwei Übungen fehlerfrei waren. Fehlschläge am Anfang der Folge sind jetzt nur ihre Grenze.
+- Im Screenshot standen die Anführungszeichen doppelt („„das“ als Artikel“), weil die Lernziel-Titel schon welche enthalten.
+- Ebenfalls im Screenshot: Ein Kind der Klasse 5 sah Doppelkonsonanten als „noch nicht geübt“, obwohl es dafür kein Diktat in seiner Stufe gibt. Ungeübtes erscheint jetzt nur, wenn es ein passendes Diktat gibt.
+
+### Grenzen, ehrlich
+
+- Die Schwellen (2/2/2) und Abstände sind gesetzt, nicht geprüft. Mit nur 4 Vorlagen (je 2 pro Thema) heißt „2 verschiedene Texte“ im Moment: beide Texte des Themas.
+- Das/dass hat drei Lernziele, aber die Vorlagen decken immer alle drei zugleich ab. Die Empfehlung kann deshalb nicht gezielt nur „dass als Konjunktion“ üben lassen.
+- Kommt eine Lerndatei aus einer anderen Zeitzone, können sich Kalendertage verschieben. Gerechnet wird in der Ortszeit des Geräts.
+- Die Empfehlung „ab Sonntag“ ist ein Vorschlag. Das Kind kann jederzeit jedes Diktat schreiben.
+
+### Nächste Sitzung
+
+Schritt 4:
+
+- Lokaler Vorlesemodus: nur lokale deutsche Stimmen, eine verständliche Meldung, wenn keine da ist, und kein stiller Wechsel auf eine Netzstimme.
+- `docs/geraetetest.md`, die simulierte und offene Gerätetests getrennt aufführt.
+
+---
+
 ## 2026-12-12 – Issue #1, Schritt 2: Lerndatei als gemeinsamer Kern
 
 ### Gebaut

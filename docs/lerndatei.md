@@ -18,6 +18,26 @@ Die Idee stammt aus Layer 9 / MIVP, wie der Auftrag sie beschreibt. Die Original
 
 Gespeichert sind also nur Beobachtungen. Interpretation und Kompetenzstand lassen sich aus ihnen neu berechnen, auch mit späteren, verbesserten Regeln. Dazu trägt jede Ableitung den Namen und die Version ihrer Regeln. Diktor-Versuche tragen zusätzlich die Version der Fehlerdiagnose (`details.diktor.diagnose_regeln`), mit der die Hinweise damals ausgewählt wurden.
 
+## Kompetenzstand: Regeln `diktor.lernstand` v1
+
+Code: `src/lernstand.mjs`. Die Regeln stehen dort auch als Text (`LERNSTAND_REGELN.beschreibung`) und werden mit jeder Auswertung exportiert.
+
+- **Gelegenheit** = ein Lernziel in einem Text (Vorlage) an einem Kalendertag. Je Aufgabe (Satz) und Tag zählt nur der erste Versuch. Wer denselben Satz gleich noch einmal schreibt, übt; das ist kein neuer Beleg.
+- Eine Gelegenheit ist **selbstständig**, wenn alle eindeutig bewerteten Stellen beim ersten Prüfen das Lernziel erfüllten. Sonst zählt die stärkste Hilfe (Lösung > Hinweis > Markierung). Gelegenheiten nur mit unklaren Stellen zählen nicht.
+- Ausgewertet wird **von der neuesten Gelegenheit rückwärts**. Höchstens ein Fehlschlag wird übergangen, wenn davor schon selbstständige Gelegenheiten liegen (Ausrutscher). Was vor einem zweiten Fehlschlag liegt, zählt für das Urteil nicht mehr. So korrigieren spätere Erfolge frühere Einschätzungen. Die Zähler bleiben trotzdem vollständig.
+
+| Status | Bedingung | Nächste Wiederholung |
+|---|---|---|
+| `gelingt` | ≥ 2 selbstständige Gelegenheiten an ≥ 2 Tagen in ≥ 2 Texten | 3, 6, 12, 24, höchstens 30 Tage; nach Ausrutscher 1 Tag |
+| `ueben` | die beiden neuesten Gelegenheiten nicht selbstständig | sofort |
+| `zu_wenig_beobachtungen` | < 2 Gelegenheiten oder alle an einem Tag | 1 Tag |
+| `im_aufbau` | sonst | 1 Tag |
+| `keine_beobachtung` | noch nichts | sofort |
+
+Die Empfehlung „Als Nächstes“ nimmt zuerst Fälliges in dieser Reihenfolge: üben, Ausrutscher, im Aufbau, zu wenig, Wiederholung, Neues. Gewählt wird die Vorlage der passenden Klassenstufe, die am längsten nicht geschrieben wurde. Jede Empfehlung hat einen kurzen Grund.
+
+Die Zahlen (2 Gelegenheiten, 3 Tage, Verdopplung) sind gesetzt, nicht empirisch bestimmt. Sie sollten mit echten Verläufen überprüft werden.
+
 ## Aufbau der Datei
 
 ```json
