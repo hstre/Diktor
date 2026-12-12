@@ -157,3 +157,8 @@ button { font: 600 1rem var(--sans); cursor: pointer; min-height: 50px; border-r
 .kasten.empfehlung .primaer { margin-top: 12px; }
 .lernstand-gruppe { margin-top: 22px; }
 .lernstand-gruppe h2 { margin-bottom: 0; }
+
+/* Vorlesen */
+button:disabled { opacity: .45; cursor: not-allowed; }
+.einstellung { margin-top: 28px; border-top: 1px solid var(--linie); padding-top: 8px; }
+.stimmen-meldung { margin-bottom: 8px; }

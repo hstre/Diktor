@@ -30,20 +30,21 @@ export async function umgebung() {
  * stimmen: Liste von { lang, name, localService }.
  * Gesprochenes landet in window.__gesprochen (Text, Stimme, Tempo).
  */
-export async function geraet(u, { stimmen = [{ lang: 'de-DE', name: 'Anna', localService: true }], vorher = null } = {}) {
+export async function geraet(u, { stimmen = [{ lang: 'de-DE', name: 'Anna', localService: true }], vorher = null, stimmenNachMs = 0 } = {}) {
   const ctx = await u.browser.newContext({ ...u.pw.devices['iPad (gen 7)'], acceptDownloads: true });
-  await ctx.addInitScript((liste) => {
+  await ctx.addInitScript(([liste, nachMs]) => {
     window.__gesprochen = [];
+    const ab = Date.now() + nachMs; // Manche Browser melden ihre Stimmen erst nach einer Weile.
     const synth = {
       speaking: false, pending: false,
-      getVoices: () => liste.map((s) => ({ ...s, voiceURI: s.name, default: false })),
+      getVoices: () => (Date.now() < ab ? [] : liste.map((s) => ({ ...s, voiceURI: s.name, default: false }))),
       addEventListener() {}, removeEventListener() {},
       cancel() {},
       speak(u) { window.__gesprochen.push({ text: u.text, stimme: u.voice?.name ?? null, lokal: u.voice?.localService ?? null, tempo: u.rate }); },
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  }, stimmen);
+  }, [stimmen, stimmenNachMs]);
   if (vorher) await ctx.addInitScript(vorher);
   const seite = await ctx.newPage();
   seite.fehler = [];

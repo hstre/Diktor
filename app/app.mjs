@@ -6,14 +6,14 @@ import { interpretiereVersuch } from '../src/interpretation.mjs';
 import { leseLerndatei, fuehreZusammen, erzeugeExport } from '../src/lerndatei.mjs';
 import { berechneLernstand, empfehle, auswertungFuerLerndatei } from '../src/lernstand.mjs';
 import { ladeDaten } from './daten.mjs';
-import { erstelleSprecher, TEMPO } from './sprache.mjs';
+import { erstelleSprecher, meldungZu, TEMPO } from './sprache.mjs';
 import * as einstellungen from './einstellungen.mjs';
 import { oeffneLernspeicher } from './lernspeicher.mjs';
 import { h, segmentKnoten } from './dom.mjs';
 import { ANWENDUNG } from './version.mjs';
 
 const wurzel = document.getElementById('app');
-const sprecher = erstelleSprecher();
+const sprecher = erstelleSprecher({ nurLokal: einstellungen.ladeEinstellungen().nurLokaleStimme });
 let daten = null;
 let diktat = null; // laufendes Diktat
 const lern = { speicher: null, bestand: null, hinweise: [], dauerhaft: null };
@@ -63,6 +63,7 @@ async function start() {
     wurzel.replaceChildren(rahmen('Fehler', h('h1', {}, 'Das hat nicht geklappt'), h('p', {}, e.message)));
     return;
   }
+  await sprecher.bereit();
   const geoeffnet = await oeffneLernspeicher();
   lern.speicher = geoeffnet.speicher;
   lern.hinweise = geoeffnet.hinweise;
@@ -120,6 +121,7 @@ function zeigeProfil() {
     h('p', { class: 'unterzeile' }, 'Wovon sollen deine Geschichten handeln?'),
     form,
     h('button', { class: 'sekundaer', onclick: () => zeigeLerndatei() }, 'Lerndatei öffnen'),
+    vorleseEinstellung(),
     h('p', { class: 'notiz' }, 'Alle Angaben sind freiwillig und bleiben auf diesem Gerät. Sie werden getrennt vom Lernverlauf gespeichert.')));
 }
 
@@ -176,6 +178,19 @@ function neuerSatzzustand() {
   return { beginn: new Date().toISOString(), abschnitt: -1, zuletzt: null, versuche: 0, letzter: null, pruefungen: [], loesung: false, fertig: false };
 }
 
+/** Meldung, wenn nicht vorgelesen werden kann (keine erlaubte Stimme). */
+function stimmenMeldung() {
+  const m = meldungZu(sprecher.zustand);
+  return m ? h('div', { class: 'kasten hinweis stimmen-meldung', role: 'alert' }, h('strong', {}, m.titel), h('p', {}, m.text)) : null;
+}
+
+function stimmenText() {
+  if (!sprecher.verfuegbar) return 'Vorlesen: nicht verfügbar.';
+  const s = sprecher.stimme;
+  if (!s) return 'Vorlesen: keine passende Stimme.';
+  return `Vorlesestimme: ${s.name} (${s.lang}, ${s.localService ? 'auf dem Gerät' : 'aus dem Internet'}).`;
+}
+
 function tempo() {
   return einstellungen.ladeEinstellungen().langsam ? TEMPO.langsam : TEMPO.normal;
 }
@@ -188,7 +203,8 @@ function zeigeSatz() {
   const sprich = (text, zuletzt) => { z.zuletzt = zuletzt; sprecher.sprich(text, tempo()); };
   const ganzerSatz = () => sprich(satz.text, 'ganz');
 
-  const abschnittKnopf = h('button', { class: 'knopf breit' });
+  const stumm = !sprecher.stimme;
+  const abschnittKnopf = h('button', { class: 'knopf breit', disabled: stumm });
   const punkte = h('div', { class: 'punkte', 'aria-hidden': 'true' });
   const zeigeAbschnitt = () => {
     const letzter = z.abschnitt >= satz.abschnitte.length - 1;
@@ -258,11 +274,11 @@ function zeigeSatz() {
   zeige(rahmen('Deutsch',
     titel,
     h('span', { class: 'abzeichen' }, `Satz ${diktat.index + 1} von ${anzahl}`),
-    sprecher.verfuegbar ? null : h('p', { class: 'meldung' }, 'Dieses Gerät kann leider nicht vorlesen.'),
+    stimmenMeldung(),
     h('h2', {}, 'Satz anhören'),
     h('div', { class: 'reihe' },
-      h('button', { class: 'knopf', onclick: () => { ganzerSatz(); } }, 'Ganzer Satz'),
-      h('button', { class: 'knopf', onclick: nochmal }, 'Noch einmal')),
+      h('button', { class: 'knopf', disabled: stumm, onclick: () => { ganzerSatz(); } }, 'Ganzer Satz'),
+      h('button', { class: 'knopf', disabled: stumm, onclick: nochmal }, 'Noch einmal')),
     abschnittKnopf,
     punkte,
     h('label', { class: 'schalter' }, langsam, ' Langsamer vorlesen'),
@@ -380,6 +396,24 @@ function zeigeEnde() {
     ...zeilen,
     empfehlungsKarte(),
     h('button', { class: 'sekundaer', onclick: zeigeAuswahl }, 'Andere Diktate')));
+}
+
+function vorleseEinstellung() {
+  const text = h('p', { class: 'klein', id: 'stimme' }, stimmenText());
+  const lokal = h('input', { type: 'checkbox', name: 'nur-lokal', checked: sprecher.nurLokal ?? true });
+  lokal.addEventListener('change', () => {
+    einstellungen.speichereEinstellungen({ ...einstellungen.ladeEinstellungen(), nurLokaleStimme: lokal.checked });
+    sprecher.setzeNurLokal(lokal.checked);
+    text.textContent = stimmenText();
+    meldung.replaceChildren(...[stimmenMeldung()].filter(Boolean));
+  });
+  const meldung = h('div', {}, stimmenMeldung());
+  return h('section', { class: 'einstellung' },
+    h('h2', {}, 'Vorlesen'),
+    h('label', { class: 'schalter' }, lokal, ' Nur Stimmen verwenden, die auf dem Gerät gespeichert sind (empfohlen)'),
+    h('p', { class: 'klein' }, 'Ausgeschaltet kann der Browser auch Stimmen aus dem Internet benutzen. Dann wird der vorgelesene Text an einen fremden Dienst geschickt.'),
+    text,
+    meldung);
 }
 
 // ---------- Lernstand ----------

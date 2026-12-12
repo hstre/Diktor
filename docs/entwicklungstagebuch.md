@@ -6,6 +6,40 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Issue #1, Schritt 4: Schul-iPad, lokaler Vorlesemodus
+
+### Gebaut
+
+- **`app/sprache.mjs`**:
+  - Im lokalen Modus (Standard) nur deutsche Stimmen mit `localService === true`.
+  - Ohne solche Stimme gibt es eine Meldung mit Anleitung (Bedienungshilfen → Gesprochene Inhalte → Stimmen). Die Vorleseknöpfe sind gesperrt, und es wird nicht vorgelesen.
+  - Die Stimme wird bei jedem Vorlesen ausdrücklich gesetzt. Verschwindet die lokale Stimme, wechselt Diktor nicht auf eine Netzstimme.
+  - Die App wartet beim Start bis zu 1,5 s auf die Stimmenliste.
+- **Profilseite**:
+  - Schalter „Nur Stimmen verwenden, die auf dem Gerät gespeichert sind (empfohlen)“ mit Erklärung, was beim Ausschalten passiert
+  - Anzeige der benutzten Stimme. Das ist auch für den Gerätetest gedacht.
+- **Tests**:
+  - 8 Node-Tests für Stimmenwahl und Sprecher
+  - 6 Browser-Tests mit simulierten Stimmen: lokal, nur Netz, keine, verspätet, Netz nach Opt-in, Tastatur-Attribute
+- **`docs/geraetetest.md`**: simulierte Tests (Teil A) und offene Tests am echten iPad (Teil B, 17 Punkte mit Erwartung) getrennt.
+
+### Grenzen, ehrlich
+
+- Getestet ist eine nachgebaute Sprachausgabe in Chromium, kein Safari. Ob Safari auf dem iPad `localService` richtig meldet, ist offen. Der eigentliche Nachweis ist der Flugmodus-Test (Gerätetest Nr. 2).
+- Ohne Stimme kann das Kind das Diktat nicht hören. Eine Notlösung (z. B. eine Lehrkraft liest vor, und der Satz wird nur ihr gezeigt) gibt es noch nicht. Das ist eine offene Frage an Steffen.
+- Der Test „Stimmen kommen verspätet“ würde auch ohne das Warten beim Start bestehen, weil `sprich()` die Stimmen ohnehin neu abfragt. Das Warten sorgt vor allem dafür, dass beim ersten Bild keine falsche Meldung erscheint.
+
+### Nächste Sitzung
+
+Abschluss:
+
+- „Dass“-Beispiel als nachvollziehbares Skript und Dokument
+- README aktualisieren
+- alle Tests laufen lassen
+- PR zu Issue #1
+
+---
+
 ## 2026-12-12 – Issue #1, Schritt 3: Lernstand und nächste Übung
 
 ### Gebaut
