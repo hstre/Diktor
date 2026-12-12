@@ -4,6 +4,7 @@ Schüler üben Diktate mit Geschichten über ihre eigenen Hobbys. Die Schule gib
 
 ## Stand
 
+- Verlauf und Entscheidungen: [docs/entwicklungstagebuch.md](docs/entwicklungstagebuch.md)
 - **Datenformat und Beispieldaten** für Diktatvorlagen und Hobby-Wörterbücher ([docs/datenformat.md](docs/datenformat.md))
 - **Diktatansicht** als Web-App für das iPad: Profil, Diktatauswahl, Vorlesen in Abschnitten, wortweiser Textvergleich mit Hinweis, Lösung, Abschluss
 
