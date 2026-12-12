@@ -6,6 +6,45 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Issue #1, Abschluss
+
+### Gebaut
+
+- **`docs/beispiel-dass.md`**: das „Dass“-Beispiel von der Eingabe über Diagnose, Hinweis, Beobachtung, Interpretation und Lernstand bis zur nächsten Übung. Es wird mit `npm run beispiel` (`tools/beispiel-dass.mjs`) aus dem echten Code erzeugt, nicht von Hand geschrieben. Bilder aus dem Browser-Durchlauf sind eingebunden.
+- README auf den neuen Stand gebracht. Die alten Bilder, die noch das alte Hinweisverhalten zeigten, sind entfernt.
+
+### Teststand
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` (Node) | 90 bestanden, 0 fehlgeschlagen |
+| `npm run test:browser` (Chromium, iPad-Emulation, simulierte Stimmen) | 12 bestanden, 0 fehlgeschlagen |
+| `npm run pruefen` | Daten in Ordnung, 23 Texte mit 109 Sätzen, 0 Hinweise |
+| Echtes iPad | nicht durchgeführt, siehe `docs/geraetetest.md` Teil B |
+
+### Offene Fragen an Steffen
+
+1. **Layer 9 / MIVP**: Die Originalquellen lagen nicht vor. Passt die Umsetzung der drei Ebenen (`docs/lerndatei.md`) zum Gedanken dahinter?
+2. **Schwellen für „klappt schon“** (2 Gelegenheiten, 2 Tage, 2 Texte) und Abstände (3 → 30 Tage): Sind sie so in Ordnung, oder gibt es Vorgaben aus der Didaktik?
+3. **Ohne lokale Stimme** kann das Kind das Diktat nicht hören. Soll es einen Modus geben, in dem eine Lehrkraft vorliest?
+4. **Hobby im Lernverlauf**: Es steht im Versuch, weil es bestimmt, welcher Text geschrieben wurde. Soll es beim Export ohne Profil ebenfalls wegfallen?
+5. **Konflikte in der Lerndatei** werden aufbewahrt, aber nicht angezeigt. Wer soll sie auflösen (Kind, Lehrkraft)?
+6. Das/dass hat drei Lernziele, die Vorlagen üben immer alle drei. Braucht es Vorlagen, die gezielt nur eines üben?
+
+### Grenzen der Diagnose (Zusammenfassung)
+
+- Die Wortzuordnung ist ein Vergleich von Wortfolgen. Bei mehreren fehlenden oder zusätzlichen Wörtern dicht beieinander kann die Zuordnung zu einer Übungsstelle danebenliegen. Dann wird „unklar“ gespeichert, nicht „falsch“.
+- Ein Hinweis zielt immer auf genau eine Stelle. Verbessert das Kind danach zwei Fehler, ist über `details.diktor.hinweise` nachvollziehbar, welcher gemeint war. Ob das Kind den Hinweis verstanden hat, lässt sich daraus nicht ablesen.
+- Ursachen („Verwechslung“, „Verdopplung fehlt“) sind Vermutungen über die Schreibung, keine Diagnose über das Kind.
+
+### Wie die nächste Sitzung weitermachen kann
+
+1. Gerätetest am iPad nach `docs/geraetetest.md` Teil B. Ergebnisse dort eintragen.
+2. Antworten auf die offenen Fragen einarbeiten.
+3. Danach erst WebLLM (optional): Die Lerndatei und der Lernstand funktionieren ohne Modell und ohne Konto.
+
+---
+
 ## 2026-12-12 – Issue #1, Schritt 4: Schul-iPad, lokaler Vorlesemodus
 
 ### Gebaut
