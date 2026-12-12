@@ -179,9 +179,35 @@ function neuerSatzzustand() {
 }
 
 /** Meldung, wenn nicht vorgelesen werden kann (keine erlaubte Stimme). */
-function stimmenMeldung() {
+function stimmenMeldung(zusatz = null) {
   const m = meldungZu(sprecher.zustand);
-  return m ? h('div', { class: 'kasten hinweis stimmen-meldung', role: 'alert' }, h('strong', {}, m.titel), h('p', {}, m.text)) : null;
+  return m ? h('div', { class: 'kasten hinweis stimmen-meldung', role: 'alert' }, h('strong', {}, m.titel), h('p', {}, m.text), zusatz) : null;
+}
+
+/**
+ * Vorlesen durch eine Person (z. B. Lehrkraft): Der Satz wird nur auf Knopfdruck
+ * in einem eigenen Blatt gezeigt, das das Eingabefeld verdeckt.
+ */
+function vorlesenDurchPerson(satz, z) {
+  const blatt = h('div', { class: 'vorleseblatt versteckt', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Satz zum Vorlesen' });
+  const schliessen = () => { blatt.classList.add('versteckt'); blatt.replaceChildren(); };
+  const oeffnen = () => {
+    z.vorlesen.satz_angezeigt++;
+    blatt.replaceChildren(h('div', { class: 'vorleseblatt-inhalt' },
+      h('p', { class: 'klein' }, 'Nur für die vorlesende Person. Bitte so halten, dass das Kind den Satz nicht sieht.'),
+      h('p', { class: 'vorlesesatz' }, satz.text),
+      h('h3', {}, 'In Abschnitten'),
+      h('ol', { class: 'vorleseabschnitte' }, satz.abschnitte.map((a) => h('li', {}, a))),
+      h('p', { class: 'klein' }, 'Langsam und deutlich lesen, Satzzeichen nicht mitsprechen. Bitte nicht besonders betonen, wie ein Wort geschrieben wird.'),
+      h('button', { class: 'primaer', onclick: schliessen }, 'Satz verbergen')));
+    blatt.classList.remove('versteckt');
+  };
+  return [
+    h('h2', {}, 'Satz vorlesen lassen'),
+    h('p', { class: 'klein' }, 'Eine erwachsene Person liest den Satz vor. Er wird nur ihr gezeigt, nicht dir.'),
+    h('button', { class: 'knopf breit', onclick: oeffnen }, 'Satz für die vorlesende Person anzeigen'),
+    blatt,
+  ];
 }
 
 function stimmenText() {
@@ -204,6 +230,8 @@ function zeigeSatz() {
   const ganzerSatz = () => sprich(satz.text, 'ganz');
 
   const stumm = !sprecher.stimme;
+  const person = diktat.person || einstellungen.ladeEinstellungen().vorlesenDurchPerson;
+  z.vorlesen = { art: person ? 'person' : 'stimme', ...(person ? { satz_angezeigt: 0 } : {}) };
   const abschnittKnopf = h('button', { class: 'knopf breit', disabled: stumm });
   const punkte = h('div', { class: 'punkte', 'aria-hidden': 'true' });
   const zeigeAbschnitt = () => {
@@ -271,10 +299,8 @@ function zeigeSatz() {
   }
 
   const titel = h('h1', {}, diktat.fassung.titel);
-  zeige(rahmen('Deutsch',
-    titel,
-    h('span', { class: 'abzeichen' }, `Satz ${diktat.index + 1} von ${anzahl}`),
-    stimmenMeldung(),
+  const anhoeren = person ? vorlesenDurchPerson(satz, z) : [
+    stumm ? stimmenMeldung(h('button', { class: 'sekundaer', onclick: () => { diktat.person = true; zeigeSatz(); } }, 'Eine Person liest vor')) : null,
     h('h2', {}, 'Satz anhören'),
     h('div', { class: 'reihe' },
       h('button', { class: 'knopf', disabled: stumm, onclick: () => { ganzerSatz(); } }, 'Ganzer Satz'),
@@ -282,6 +308,11 @@ function zeigeSatz() {
     abschnittKnopf,
     punkte,
     h('label', { class: 'schalter' }, langsam, ' Langsamer vorlesen'),
+  ];
+  zeige(rahmen('Deutsch',
+    titel,
+    h('span', { class: 'abzeichen' }, `Satz ${diktat.index + 1} von ${anzahl}`),
+    ...anhoeren,
     h('h2', {}, h('label', { for: 'eingabe' }, 'Dein Text')),
     eingabe,
     rueckmeldung,
@@ -290,7 +321,7 @@ function zeigeSatz() {
 
   aktualisiere();
   // Direkt nach dem Tippen auf „Diktat“ bzw. „Nächster Satz“: ganzen Satz einmal vorlesen.
-  ganzerSatz();
+  if (!person) ganzerSatz();
 }
 
 function zeigeRueckmeldung({ satz, z, eingabe, rueckmeldung, aktionen, pruefe, loesung, weiter }) {
@@ -346,6 +377,7 @@ async function halteFest(z) {
     ende: new Date().toISOString(),
     anwendung: ANWENDUNG,
     namen: diktat.namen,
+    vorlesen: z.vorlesen,
   });
   diktat.versuche.push(versuch);
   try {
@@ -408,8 +440,12 @@ function vorleseEinstellung() {
     meldung.replaceChildren(...[stimmenMeldung()].filter(Boolean));
   });
   const meldung = h('div', {}, stimmenMeldung());
+  const personBox = h('input', { type: 'checkbox', name: 'person', checked: einstellungen.ladeEinstellungen().vorlesenDurchPerson });
+  personBox.addEventListener('change', () =>
+    einstellungen.speichereEinstellungen({ ...einstellungen.ladeEinstellungen(), vorlesenDurchPerson: personBox.checked }));
   return h('section', { class: 'einstellung' },
     h('h2', {}, 'Vorlesen'),
+    h('label', { class: 'schalter' }, personBox, ' Eine Person liest vor (z. B. Lehrkraft), nicht das Gerät'),
     h('label', { class: 'schalter' }, lokal, ' Nur Stimmen verwenden, die auf dem Gerät gespeichert sind (empfohlen)'),
     h('p', { class: 'klein' }, 'Ausgeschaltet kann der Browser auch Stimmen aus dem Internet benutzen. Dann wird der vorgelesene Text an einen fremden Dienst geschickt.'),
     text,

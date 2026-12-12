@@ -25,7 +25,7 @@ function bereichVon(lernziele) {
  * loesungGezeigt: true, wenn das Kind nach der letzten Prüfung die Lösung geöffnet hat.
  * namen: Vorname und Freunde aus dem Profil – werden geschwärzt.
  */
-export function erstelleVersuch({ id, fassung, satzIndex, pruefungen, loesungGezeigt = false, beginn, ende, anwendung, namen = [] }) {
+export function erstelleVersuch({ id, fassung, satzIndex, pruefungen, loesungGezeigt = false, beginn, ende, anwendung, namen = [], vorlesen = null }) {
   const satz = fassung.saetze[satzIndex];
   const schwaerze = schwaerzer(namen);
   const letzte = pruefungen.length;
@@ -88,6 +88,8 @@ export function erstelleVersuch({ id, fassung, satzIndex, pruefungen, loesungGez
         diagnose_regeln: { id: DIAGNOSE_REGELN.id, version: DIAGNOSE_REGELN.version },
         abweichungen,
         hinweise,
+        // Wer hat vorgelesen? 'stimme' (Sprachausgabe) oder 'person' (z. B. Lehrkraft).
+        ...(vorlesen ? { vorlesen } : {}),
       },
     },
   };

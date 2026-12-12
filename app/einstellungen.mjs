@@ -5,9 +5,9 @@ const EINSTELLUNGEN = 'diktor.einstellungen';
 
 export function ladeEinstellungen() {
   try {
-    return { langsam: false, nurLokaleStimme: true, ...JSON.parse(localStorage.getItem(EINSTELLUNGEN) ?? '{}') };
+    return { langsam: false, nurLokaleStimme: true, vorlesenDurchPerson: false, ...JSON.parse(localStorage.getItem(EINSTELLUNGEN) ?? '{}') };
   } catch {
-    return { langsam: false, nurLokaleStimme: true };
+    return { langsam: false, nurLokaleStimme: true, vorlesenDurchPerson: false };
   }
 }
 

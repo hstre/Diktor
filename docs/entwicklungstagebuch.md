@@ -6,6 +6,46 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-12 – Entscheidungen zu den offenen Fragen, Vorlesen durch eine Person
+
+### Steffens Antworten
+
+| Frage | Entscheidung | Folge |
+|---|---|---|
+| Soll eine Lehrkraft vorlesen können, wenn das Gerät keine Stimme hat? | **Ja** | umgesetzt (siehe unten) |
+| Soll das Hobby beim Export ohne Profil wegfallen? | **Nein** | bleibt im Versuch. In `docs/lerndatei.md` vermerkt. |
+| Wer löst Konflikte in der Lerndatei auf? | **Eventuell ein großes Modell über eine API** | geplant, noch nicht gebaut (siehe unten) |
+| Braucht es Vorlagen für einzelne das/dass-Lernziele? | **Vermutlich ja. Dafür die Lehrpläne der einzelnen Bundesländer ansehen.** | eigener Arbeitsschritt, noch nicht begonnen |
+
+### Gebaut: Vorlesen durch eine Person
+
+- Ohne erlaubte Stimme enthält die Meldung den Knopf „Eine Person liest vor“. Das gilt dann für das ganze Diktat. Auf der Profilseite lässt es sich auch dauerhaft einschalten, auch wenn eine Stimme da ist (z. B. für Diktate im Unterricht).
+- Statt der Vorleseknöpfe gibt es „Satz für die vorlesende Person anzeigen“. Ein Blatt über der ganzen Seite zeigt den Satz und seine Abschnitte, mit kurzen Hinweisen zum Vorlesen (Satzzeichen nicht mitsprechen, Schreibweise nicht betonen). „Satz verbergen“ entfernt den Text wieder aus der Seite.
+- Der Versuch vermerkt `details.diktor.vorlesen = { art: 'person', satz_angezeigt: n }`. Der Lernstand wertet ihn wie jeden anderen Versuch. Ob das richtig ist, wissen wir nicht. Eine Person kann unbewusst betonen („dasss“). Mit dem Vermerk lässt sich das später getrennt auswerten.
+- Tests: 2 Browser-Tests (ohne Stimme → Person; Einstellung trotz Stimme) und 1 Node-Test. Gerätetest Nr. 3a ergänzt: Kann das Kind beim Halten des iPads mitlesen?
+
+Grenze: Ob das Kind wirklich nicht hinsieht, kann die App nicht prüfen. Das Blatt verbirgt den Satz nur, solange es nicht offen ist.
+
+### Plan: Konflikte mit einem großen Modell auflösen
+
+Noch nicht gebaut. Die Rahmenbedingungen, damit die Lerndatei-Regeln gelten:
+
+- Nur auf ausdrücklichen Wunsch, mit Hinweis, dass Daten an einen fremden Dienst gehen. Ohne Netz oder ohne Zustimmung bleibt es wie heute: Beide Fassungen werden aufbewahrt.
+- Geschickt werden nur die beiden widersprüchlichen Versuche. Kein Profil, keine Namen (die sind ohnehin geschwärzt), keine anderen Versuche.
+- Das Modell macht einen Vorschlag mit Begründung. Übernommen wird erst nach Bestätigung durch eine Person, und es wird nie still überschrieben. Die verworfene Fassung bleibt in `konflikte[]` erhalten.
+- Offene Punkte: welcher Anbieter, ob Schulen eine API-Anbindung datenschutzrechtlich dürfen und wer den Schlüssel verwaltet. Praktisch entstehen Konflikte nur, wenn zwei Anwendungen dieselbe Versuchs-ID mit anderem Inhalt schreiben. Das sollte selten sein. Erst bauen, wenn es vorkommt.
+
+### Plan: Vorlagen je Lernziel und Lehrpläne
+
+Noch nicht begonnen. Vorschlag für den Ablauf:
+
+1. Für jedes Bundesland den Lehrplan Deutsch (Grundschule und Sekundarstufe I) heraussuchen: Fundstelle, Stand, in welcher Klassenstufe das/dass und Doppelkonsonanten vorkommen.
+2. Daraus `klassenstufen` je Lernziel und Land ableiten. Das Profil bräuchte dann ein Feld „Bundesland“.
+3. Vorlagen erzeugen, die jeweils nur ein Lernziel üben (z. B. nur „dass“ als Konjunktion). Das Datenformat erlaubt das schon. Die Empfehlung kann dann gezielt das schwächste Lernziel wählen.
+4. Jede neue Vorlage läuft durch `npm run pruefen` und wird von einer Lehrkraft durchgesehen (`pruefung/kombinationen.md`).
+
+---
+
 ## 2026-12-12 – Issue #1, Abschluss
 
 ### Gebaut
@@ -23,6 +63,8 @@ Neue Einträge kommen oben dazu.
 | Echtes iPad | nicht durchgeführt, siehe `docs/geraetetest.md` Teil B |
 
 ### Offene Fragen an Steffen
+
+(Antworten zu 3–6: siehe Eintrag „Entscheidungen zu den offenen Fragen“.)
 
 1. **Layer 9 / MIVP**: Die Originalquellen lagen nicht vor. Passt die Umsetzung der drei Ebenen (`docs/lerndatei.md`) zum Gedanken dahinter?
 2. **Schwellen für „klappt schon“** (2 Gelegenheiten, 2 Tage, 2 Texte) und Abstände (3 → 30 Tage): Sind sie so in Ordnung, oder gibt es Vorgaben aus der Didaktik?

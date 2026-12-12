@@ -81,3 +81,12 @@ test('Hinweis auf eine Abweichung außerhalb der Stellen wird mit Ziel gespeiche
   assert.deepEqual(v.details.diktor.hinweise, [{ nach_pruefung: 1, art: 'schreibung', ziel: { abweichung: 0 } }]);
   assert.ok(v.teile.every((t) => t.hilfen.length === 0));
 });
+
+test('wer vorgelesen hat, steht im Versuch (nur wenn angegeben)', () => {
+  const f = fassung('das-dass-01', 'fussball');
+  const satz = f.saetze[0];
+  const diagnose = diagnostiziere(satz, satz.text);
+  const basis = { id: 'x', fassung: f, satzIndex: 0, pruefungen: [{ diagnose, hinweis: null }], beginn: '2026-12-12T09:00:00Z', ende: '2026-12-12T09:01:00Z', anwendung: { id: 'diktor', version: 'test' } };
+  assert.deepEqual(erstelleVersuch({ ...basis, vorlesen: { art: 'person', satz_angezeigt: 2 } }).details.diktor.vorlesen, { art: 'person', satz_angezeigt: 2 });
+  assert.equal('vorlesen' in erstelleVersuch(basis).details.diktor, false);
+});

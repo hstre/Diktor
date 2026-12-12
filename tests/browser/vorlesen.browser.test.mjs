@@ -103,3 +103,42 @@ test('Stimmen kommen verspätet: die App wartet und liest dann lokal vor', { ski
   assert.equal(g[0].stimme, 'Anna');
   await ctx.close();
 });
+
+test('keine Stimme → eine Person liest vor: Satz nur auf Knopfdruck, Versuch vermerkt „person“', { skip: ohne }, async () => {
+  const { ctx, seite } = await geraet(u, { stimmen: [NETZ] });
+  await profilAnlegen(seite, u.basis);
+  await diktatStarten(seite);
+  await neueAnsicht(seite, () => seite.click('button:has-text("Eine Person liest vor")'));
+  assert.equal(await seite.isVisible('.vorlesesatz'), false, 'Der Satz ist zunächst verborgen.');
+  assert.equal(await seite.locator('button:has-text("Ganzer Satz")').count(), 0);
+  await seite.click('button:has-text("Satz für die vorlesende Person anzeigen")');
+  const soll = await seite.textContent('.vorlesesatz');
+  assert.match(soll, /^Am Samstag trifft sich Mira mit Ana\.$/);
+  assert.equal(await seite.locator('.vorleseabschnitte li').count(), 2);
+  await seite.click('button:has-text("Satz verbergen")');
+  assert.equal(await seite.isVisible('.vorlesesatz'), false);
+  await seite.fill('textarea', soll);
+  await seite.click('button:has-text("prüfen")');
+  // Auch der nächste Satz bleibt im Personenmodus.
+  await neueAnsicht(seite, () => seite.click('button:has-text("Nächster Satz")'));
+  assert.equal(await seite.locator('button:has-text("Satz für die vorlesende Person anzeigen")').count(), 1);
+  assert.deepEqual(await gesprochen(seite), [], 'Das Gerät hat nichts vorgelesen.');
+  const v = await seite.evaluate(() => new Promise((ok) => {
+    indexedDB.open('diktor').onsuccess = (e) => { e.target.result.transaction('versuche').objectStore('versuche').getAll().onsuccess = (r) => ok(r.target.result); };
+  }));
+  assert.deepEqual(v[0].details.diktor.vorlesen, { art: 'person', satz_angezeigt: 1 });
+  assert.deepEqual(seite.fehler, []);
+  await ctx.close();
+});
+
+test('Einstellung „Eine Person liest vor“ gilt auch mit vorhandener Stimme', { skip: ohne }, async () => {
+  const { ctx, seite } = await geraet(u);
+  await profilAnlegen(seite, u.basis);
+  await neueAnsicht(seite, () => seite.click('nav button:has-text("Profil")'));
+  await seite.check('input[name=person]');
+  await neueAnsicht(seite, () => seite.click('nav button:has-text("Diktate")'));
+  await diktatStarten(seite);
+  assert.equal(await seite.locator('button:has-text("Satz für die vorlesende Person anzeigen")').count(), 1);
+  assert.deepEqual(await gesprochen(seite), []);
+  await ctx.close();
+});

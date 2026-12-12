@@ -162,3 +162,11 @@ button { font: 600 1rem var(--sans); cursor: pointer; min-height: 50px; border-r
 button:disabled { opacity: .45; cursor: not-allowed; }
 .einstellung { margin-top: 28px; border-top: 1px solid var(--linie); padding-top: 8px; }
 .stimmen-meldung { margin-bottom: 8px; }
+
+/* Vorlesen durch eine Person */
+.vorleseblatt { position: fixed; inset: 0; background: var(--weiss); z-index: 10; overflow: auto; padding: 32px 24px; }
+.vorleseblatt.versteckt { display: none; }
+.vorleseblatt-inhalt { max-width: 720px; margin: 0 auto; }
+.vorlesesatz { font: 1.5rem/1.5 var(--serif); margin: 16px 0 24px; }
+.vorleseabschnitte { font-size: 1.15rem; line-height: 1.7; padding-left: 1.4em; }
+.stimmen-meldung .sekundaer { margin-top: 12px; }

@@ -93,13 +93,14 @@ Fachspezifisches steht unter `details.<anwendung>`. Andere Anwendungen müssen e
 - `vorlage`, `satz` (ab 1), `hobby`, `woerter`
 - `diagnose_regeln`: `{ name: "diktor.diagnose", version: 1 }`
 - `abweichungen[]`: alle Abweichungen jeder Prüfung (`pruefung`, `art`, `soll`, `ist`, `zeichen`, `gross_klein`)
+- `vorlesen`: wer vorgelesen hat, `{ art: "stimme" }` oder `{ art: "person", satz_angezeigt: n }`. Beim Vorlesen durch eine Person (z. B. Lehrkraft) zählt `satz_angezeigt`, wie oft der Satz der vorlesenden Person gezeigt wurde. Interpretation und Lernstand werten den Versuch gleich. Das Feld macht nur sichtbar, dass die Bedingungen andere waren.
 - `hinweise[]`: welcher Hinweis nach welcher Prüfung gezeigt wurde und worauf er zielte (`ziel.teil` oder `ziel.abweichung`). Damit lässt sich nachvollziehen, welche Stelle ein Hinweis meinte, auch wenn danach zwei Fehler verbessert wurden.
 
 ### Datensparsamkeit
 
 - Gespeichert wird nur der Ausschnitt, der für die Auswertung nötig ist: die Übungsstellen und die Abweichungen. Den ganzen Satz speichert Diktor nicht, er lässt sich über Vorlage und Version wiederherstellen.
 - Namen aus dem Profil (Vorname, Freunde) werden in Antworten und Abweichungen geschwärzt (`wert: null, geschwaerzt: true`). Abweichungen an persönlichen Stellen tragen `persoenlich: true`. Der Lernverlauf enthält keine Namen; der Browser-Test „Keine Namen im Lernverlauf“ prüft das.
-- Das Hobby steht im Versuch (`details.diktor.hobby`), weil es bestimmt, welcher Text geschrieben wurde. Wer das nicht weitergeben will, muss die Datei vor dem Export bearbeiten. Dafür gibt es noch keinen Schalter (offen).
+- Das Hobby steht im Versuch (`details.diktor.hobby`), weil es bestimmt, welcher Text geschrieben wurde. Es bleibt auch beim Export ohne Profil im Lernverlauf (Entscheidung Steffen, 2026-12-12).
 
 ## Speicherung im Browser
 
@@ -136,7 +137,7 @@ Der Vergleich „gleicher Inhalt“ arbeitet mit sortierten Schlüsseln (`kanoni
 
 ## Grenzen und offene Punkte
 
-- Konflikte werden aufbewahrt, aber es gibt noch keine Ansicht, um sie aufzulösen.
+- Konflikte werden aufbewahrt, aber es gibt noch keine Ansicht, um sie aufzulösen. Geplant ist, dass ein großes Sprachmodell über eine API einen Vorschlag macht (siehe Tagebuch, 2026-12-12). Bis dahin bleibt alles unverändert erhalten.
 - Ein Lernprofil auf mehreren Geräten funktioniert nur über Export und Import, nicht automatisch.
 - Es gibt keine Verschlüsselung. Die Datei ist lesbares JSON. Wer sie hat, sieht den Lernverlauf und, falls mitexportiert, das Profil.
 - Version 2 des Formats bräuchte eine Übernahmeregel. Dateien mit höherer Version lehnt die App ab, statt Felder zu verlieren.

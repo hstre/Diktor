@@ -19,6 +19,7 @@ Ein echtes iPad stand bisher nicht zur Verfügung. Diese Datei trennt deshalb kl
 | Keine Stimme | Meldung „keine deutsche Stimme installiert“ | dto. |
 | Netzstimme erlauben | Erst nach dem Abschalten von „Nur Stimmen … auf dem Gerät“ (Profilseite) wird die Netzstimme benutzt. Die Wahl bleibt gespeichert. | dto. |
 | Späte Stimmen | Meldet der Browser die Stimmen erst nach 0,6 s, wartet die App darauf. | dto. |
+| Vorlesen durch eine Person | Ohne Stimme gibt es den Knopf „Eine Person liest vor“. Der Satz erscheint nur auf Knopfdruck in einem Blatt, das die Eingabe verdeckt. Das Gerät spricht nicht, und der Versuch vermerkt `vorlesen.art = "person"`. Als Einstellung auf der Profilseite gilt das auch mit vorhandener Stimme. | dto. |
 | Tastatur | Das Eingabefeld hat `autocorrect=off`, `autocapitalize=off`, `spellcheck=false`, `autocomplete=off`. | dto. |
 | Lerndatei | Speicherung in IndexedDB übersteht das Neuladen. Export und Import, Übernahme aus localStorage | `lerndatei.browser.test.mjs` |
 | Ablauf | Das „Dass“-Beispiel von der Eingabe bis zur Empfehlung | `lernstand.browser.test.mjs` |
@@ -36,6 +37,7 @@ Bitte für jede Zeile Datum, iPad-Modell, iPadOS-Version und Ergebnis eintragen.
 | 2 | Vorlesen **ohne WLAN** (Flugmodus) | Vorlesen funktioniert genauso. | offen |
 | 3 | **Keine deutsche Stimme geladen** (falls herstellbar) | Meldung mit Anleitung, kein Vorlesen mit fremder Stimme | offen |
 | 4 | Welche Stimmen meldet Safari? In der Konsole: `speechSynthesis.getVoices().filter(v => v.lang.startsWith('de')).map(v => [v.name, v.localService])` | Notieren. Melden alle `localService: true`? | offen |
+| 3a | **Eine Person liest vor**: Satz anzeigen, vorlesen, verbergen, Kind schreibt | Das Blatt verdeckt das Eingabefeld vollständig, nach „Satz verbergen“ ist nichts mehr zu sehen. Prüfen, ob das Kind den Satz beim Halten des iPads sehen kann. | offen |
 | 5 | **Wiederholen**: „Noch einmal“, „Nächster Abschnitt“ | Es wird jeweils der richtige Teil gelesen. Kein Abbruch nach dem ersten Tippen | offen |
 | 6 | **Tempo**: „Langsamer vorlesen“ | hörbar langsamer, aber gut verständlich | offen |
 | 7 | **Tastaturvorschläge**: Satz tippen | keine Wortvorschläge in der Leiste über der Tastatur | offen |
