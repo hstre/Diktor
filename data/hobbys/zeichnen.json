@@ -1,0 +1,39 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "zeichnen",
+  "name": "Zeichnen",
+  "synonyme": ["Malen", "Kunst", "Zeichnen und Malen", "Bilder malen"],
+  "nomen": [
+    {
+      "id": "bild",
+      "wort": "Bild",
+      "genus": "n",
+      "plural": "Bilder",
+      "rollen": ["herstellbar"],
+      "handlung": {
+        "infinitiv": "malen",
+        "partizip": "gemalt",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "im Flur aufgehängt wird"
+      }
+    },
+    {
+      "id": "malbuch",
+      "wort": "Malbuch",
+      "genus": "n",
+      "plural": "Malbücher",
+      "rollen": ["wuenschbar"]
+    },
+    {
+      "id": "zeichenmappe",
+      "wort": "Zeichenmappe",
+      "genus": "f",
+      "plural": "Zeichenmappen",
+      "rollen": ["zubehoer"],
+      "lernziele": ["deutsch.rechtschreibung.doppelkonsonanten"]
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "Bilder malen"
+  }
+}

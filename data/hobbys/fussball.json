@@ -1,0 +1,40 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "fussball",
+  "name": "Fußball",
+  "synonyme": ["Fussball", "Kicken", "Fußballverein", "Fussballverein", "Fußball spielen"],
+  "nomen": [
+    {
+      "id": "tor",
+      "wort": "Tor",
+      "genus": "n",
+      "plural": "Tore",
+      "rollen": ["herstellbar"],
+      "handlung": {
+        "infinitiv": "aufbauen",
+        "partizip": "aufgebaut",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "beim ersten Schuss stehen bleibt"
+      }
+    },
+    {
+      "id": "trikot",
+      "wort": "Trikot",
+      "genus": "n",
+      "plural": "Trikots",
+      "rollen": ["wuenschbar"],
+      "klassenstufe_ab": 4
+    },
+    {
+      "id": "ball",
+      "wort": "Ball",
+      "genus": "m",
+      "plural": "Bälle",
+      "rollen": ["zubehoer"],
+      "lernziele": ["deutsch.rechtschreibung.doppelkonsonanten"]
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "[[Fußball|deutsch.rechtschreibung.doppelkonsonanten]] spielen"
+  }
+}

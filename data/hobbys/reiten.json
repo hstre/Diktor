@@ -1,0 +1,40 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "reiten",
+  "name": "Reiten",
+  "synonyme": ["Pferde", "Pferd", "Pony", "Ponys", "Reitstall", "Voltigieren"],
+  "nomen": [
+    {
+      "id": "hindernis",
+      "wort": "Hindernis",
+      "genus": "n",
+      "plural": "Hindernisse",
+      "rollen": ["herstellbar"],
+      "klassenstufe_ab": 4,
+      "handlung": {
+        "infinitiv": "aufbauen",
+        "partizip": "aufgebaut",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "beim Springen nicht umfällt"
+      }
+    },
+    {
+      "id": "pony",
+      "wort": "Pony",
+      "genus": "n",
+      "plural": "Ponys",
+      "rollen": ["wuenschbar"]
+    },
+    {
+      "id": "sattel",
+      "wort": "Sattel",
+      "genus": "m",
+      "plural": "Sättel",
+      "rollen": ["zubehoer"],
+      "lernziele": ["deutsch.rechtschreibung.doppelkonsonanten"]
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "ausreiten"
+  }
+}

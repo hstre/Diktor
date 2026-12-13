@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diktor.local/schema/hobby.schema.json",
+  "title": "Hobby-Wörterbuch",
+  "description": "Geprüfte Wörter und Wendungen zu einem Hobby, mit den Grammatikangaben, die zum Einsetzen in Vorlagen nötig sind.",
+  "type": "object",
+  "required": ["format", "id", "name", "nomen", "phrasen"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "diktor.hobby/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "beschreibung": { "type": "string" },
+    "synonyme": {
+      "type": "array",
+      "description": "Freie Profilangaben, die diesem Hobby zugeordnet werden.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "nomen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "wort", "genus", "rollen"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*$" },
+          "wort": { "type": "string", "minLength": 1, "description": "Nominativ Singular." },
+          "genus": { "enum": ["m", "f", "n"] },
+          "plural": { "type": "string" },
+          "akk": { "type": "string", "description": "Nur nötig, wenn der Akkusativ abweicht (z. B. Hase → Hasen)." },
+          "dat": { "type": "string", "description": "Nur nötig, wenn der Dativ abweicht." },
+          "rollen": {
+            "type": "array",
+            "items": { "enum": ["herstellbar", "wuenschbar", "zubehoer"] },
+            "uniqueItems": true
+          },
+          "lernziele": {
+            "type": "array",
+            "description": "Lernziel-Kennungen, für die dieses Wort ein gutes Übungswort ist.",
+            "items": { "type": "string" }
+          },
+          "klassenstufe_ab": { "type": "integer", "minimum": 1, "maximum": 13 },
+          "handlung": {
+            "type": "object",
+            "description": "Was man mit dem Gegenstand macht. Pflicht bei Rolle „herstellbar“.",
+            "required": ["infinitiv", "partizip", "hilfsverb", "ergebnis_ns"],
+            "additionalProperties": false,
+            "properties": {
+              "infinitiv": { "type": "string" },
+              "partizip": { "type": "string" },
+              "hilfsverb": { "const": "haben" },
+              "ergebnis_ns": { "type": "string", "description": "Ende eines Nebensatzes mit Verb am Schluss, z. B. „beim ersten Schuss stehen bleibt“." }
+            }
+          },
+          "anmerkung": { "type": "string" }
+        }
+      }
+    },
+    "phrasen": {
+      "type": "object",
+      "description": "Fertige Wendungen. Übungsstellen mit voller Lernziel-Kennung: [[wort|deutsch.rechtschreibung.doppelkonsonanten]].",
+      "required": ["aktivitaet_inf"],
+      "properties": {
+        "aktivitaet_inf": { "type": "string", "description": "Infinitivgruppe nach „will“, z. B. „Fußball spielen“." }
+      },
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

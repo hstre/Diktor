@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diktor.local/schema/lernziele.schema.json",
+  "title": "Lernziel-Katalog",
+  "description": "Fachübergreifende Kennungen für Lernziele. Dieselbe Kennung bedeutet in jeder Anwendung und in der Lerndatei dasselbe.",
+  "type": "object",
+  "required": ["format", "lernziele"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "diktor.lernziele/1" },
+    "lernziele": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "fach", "bereich", "titel", "hinweis"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[-.][a-z0-9]+)*$",
+            "description": "fach.bereich.thema[.unterthema], z. B. deutsch.rechtschreibung.das-dass.konjunktion"
+          },
+          "fach": { "type": "string" },
+          "bereich": { "type": "string" },
+          "thema": { "type": "string" },
+          "thema_titel": { "type": "string", "description": "Kurzer Name des Themas für die Auswahl, z. B. „das und dass“." },
+          "titel": { "type": "string" },
+          "hinweis": { "type": "string", "description": "Erster Hinweis an das Kind bei einem Fehler an dieser Stelle." },
+          "pruefmuster": { "type": "string", "description": "Regulärer Ausdruck (Flags giu). Findet Wörter, die zur Regel passen könnten, aber nicht markiert sind. Nur für die Durchsicht." }
+        }
+      }
+    }
+  }
+}

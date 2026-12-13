@@ -1,0 +1,38 @@
+{
+  "format": "diktor.hobby/1",
+  "id": "tiere",
+  "name": "Tiere",
+  "synonyme": ["Haustiere", "Haustier", "Hund", "Katze", "Kaninchen", "Hamster", "Meerschweinchen"],
+  "nomen": [
+    {
+      "id": "gehege",
+      "wort": "Gehege",
+      "genus": "n",
+      "plural": "Gehege",
+      "rollen": ["herstellbar"],
+      "handlung": {
+        "infinitiv": "bauen",
+        "partizip": "gebaut",
+        "hilfsverb": "haben",
+        "ergebnis_ns": "den Kaninchen gefällt"
+      }
+    },
+    {
+      "id": "kaninchen",
+      "wort": "Kaninchen",
+      "genus": "n",
+      "plural": "Kaninchen",
+      "rollen": ["wuenschbar"]
+    },
+    {
+      "id": "futter",
+      "wort": "Futter",
+      "genus": "n",
+      "rollen": ["zubehoer"],
+      "lernziele": ["deutsch.rechtschreibung.doppelkonsonanten"]
+    }
+  ],
+  "phrasen": {
+    "aktivitaet_inf": "die Tiere [[füttern|deutsch.rechtschreibung.doppelkonsonanten]]"
+  }
+}
