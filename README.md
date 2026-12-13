@@ -17,6 +17,7 @@ Schüler üben Diktate mit Geschichten über ihre eigenen Hobbys. Die Schule gib
 - **Lernstand und nächste Übung**: was gelingt, wo es zu wenig Beobachtungen gibt, was als Nächstes dran ist und warum. Wiederholungen mit wachsenden Abständen.
 - Durchgespieltes Beispiel: [docs/beispiel-dass.md](docs/beispiel-dass.md)
 - Gerätetests: [docs/geraetetest.md](docs/geraetetest.md). Bisher nur simuliert, ein echtes iPad steht noch aus.
+- Lehrpläne der Länder zu Doppelkonsonanten und das/dass: [docs/lehrplaene.md](docs/lehrplaene.md). Drei Länder (HB, HH, MV) fehlen noch, Thüringen nur mit altem Plan.
 
 Noch nicht umgesetzt: Sprachmodell (später, optional), Auflösen von Konflikten in der Lerndatei, Abgleich zwischen Geräten ohne Datei.
 

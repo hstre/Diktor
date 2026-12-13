@@ -6,6 +6,43 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-13 – Lehrpläne der 16 Länder
+
+### Auftrag
+
+Für jedes Land klären, in welcher Klassenstufe die Lehrpläne Doppelkonsonanten und das/dass ansetzen. Daraus Vorlagen für einzelne Lernziele und Klassenstufen ableiten. Ergebnis mit allen Quellen: [`docs/lehrplaene.md`](lehrplaene.md).
+
+### Gefunden
+
+- **Doppelkonsonanten:** überall, wo ein Dokument vorlag, Grundschule. Einführung in Kl. 1/2 an Zweisilbern, Sicherung und `ck`/`tz` in Kl. 3/4.
+- **das/dass:** nur selten ausdrücklich genannt. Die Belege reichen von SL Kl. 3/4 (Konjunktion „dass“ unterscheiden) über BW Kl. 5/6 (Subjunktion dass, Artikel und Relativpronomen) bis VERA-8 und den hessischen Abschlussarbeiten. Die meisten Grundschulpläne nennen nur allgemein Strategien.
+- „dass“ steht als Funktionswort in den Grundwortschatzlisten von BE, SH und im hessischen Entwurf, aber nicht in denen von BY (3/4) und NRW.
+- Der Saarländer Lehrplan rät, das und dass nicht gemeinsam einzuführen (Ranschburg’sche Hemmung). Das stützt Vorlagen für einzelne Lernziele.
+
+### Nicht geschafft
+
+- HB, HH (Bildungsplan 2022) und MV: Die Server lehnen den automatischen Abruf ab (403/502), auch über einen zweiten Weg.
+- Thüringen: Den aktuellen Grundschullehrplan habe ich nicht gefunden, nur den vorläufigen von 1993.
+- Ob der Saarländer Plan von 2009 noch gilt, ist offen.
+- Die Suche lief nach Stichwörtern. „Nicht genannt“ heißt deshalb nicht, dass das Thema im Land nicht vorkommt.
+
+### Folgerung (Vorschlag, noch nicht umgesetzt)
+
+- Die Klassenstufen der vorhandenen Vorlagen (Doppelkonsonanten 3–4, das/dass 4–6) passen zu den Belegen.
+- Neue Vorlagen, je mit einem Lernziel:
+  - „das“ als Artikel für Kl. 3/4
+  - „dass“ als Konjunktion für Kl. 4–6
+  - Relativpronomen für Kl. 5/6
+- Ein Bundesland-Feld im Profil bringt für diese zwei Themen kaum etwas. Stattdessen eine Klassenstufe je Lernziel, die sich in den Einstellungen überschreiben lässt.
+
+### Nächste Schritte
+
+1. Die fehlenden Pläne (HB, HH, MV, TH) von Hand im Browser laden und nachtragen.
+2. Eine Lehrkraft schaut auf die Ableitung.
+3. Danach die Vorlagen für einzelne Lernziele schreiben und mit `npm run pruefen` prüfen.
+
+---
+
 ## 2026-12-13 – Fehler beim Import: fremde Lerndatei auf Gerät mit Profil
 
 ### Gemeldet
