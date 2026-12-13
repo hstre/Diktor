@@ -124,7 +124,7 @@ Export: „Lerndatei exportieren“ lädt `lerndatei-JJJJ-MM-TT.json` herunter. 
 Import („Lerndatei öffnen“) folgt festen Regeln:
 
 1. **Beschädigte Datei** (kein JSON, falsches Format, Pflichtfelder fehlen, zu neue Version): Es wird nichts übernommen, und die Gründe werden angezeigt. Der Bestand bleibt unverändert.
-2. **Anderes Lernprofil** (`lerner.id` weicht ab): Gibt es auf dem Gerät schon Versuche, wird nichts übernommen. Ist das Gerät leer, wird die Datei mit diesem Gerät verbunden.
+2. **Anderes Lernprofil** (`lerner.id` weicht ab): Die Datei wird nur auf einem **wirklich leeren Gerät** übernommen und dann mit diesem Gerät verbunden. Leer heißt: kein Profil (auch kein Vorname, keine Hobbys, kein Pronomen, keine Klasse), keine Versuche, keine Konflikte, keine Auswertungen und keine Zusatzdaten (`geraetIstLeer()`). Ist schon etwas gespeichert, wird nichts übernommen. Sonst landen fremde Übungen unter dem Namen des Kindes, das auf dem Gerät angelegt ist.
 3. **Versuche** werden über ihre `id` abgeglichen:
    - neue `id`: übernehmen
    - gleiche `id`, gleicher Inhalt: nichts tun. Ein erneuter Import erzeugt also keine Doppel.

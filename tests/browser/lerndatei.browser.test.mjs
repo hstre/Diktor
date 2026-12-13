@@ -106,3 +106,25 @@ test('Lerndatei eines anderen Kindes wird nicht mit vorhandenen Versuchen vermis
   assert.doesNotMatch(text, /Mathematik/);
   await ctx.close();
 });
+
+test('Regression PR #2: Profil ohne Übungen – fremde Lerndatei wird nicht unter dem falschen Namen übernommen', { skip: ohne }, async () => {
+  const { ctx, seite } = await geraet(u);
+  await profilAnlegen(seite, u.basis, { vorname: 'Lea', freunde: 'Tom', hobbys: 'Reiten' });
+  const lernerVorher = await seite.evaluate(() => new Promise((ok) => {
+    indexedDB.open('diktor').onsuccess = (e) => { e.target.result.transaction('meta').objectStore('meta').get('lerner').onsuccess = (r) => ok(r.target.result); };
+  }));
+  const text = await oeffneDatei(seite, 'mira.json', BEISPIEL); // gehört einem anderen Kind
+  assert.match(text, /Die Datei wurde nicht übernommen/);
+  assert.match(text, /anderen Lernprofil/);
+  assert.match(text, /Noch keine Versuche/);
+  assert.doesNotMatch(text, /Mathematik/);
+  await neuLaden(seite);
+  assert.match(await seite.textContent('h1'), /Hallo Lea/, 'Der Name bleibt, und es hängt nichts Fremdes daran.');
+  const { daten } = await exportiere(seite);
+  assert.deepEqual(daten.lerner, lernerVorher, 'Die Lerner-ID des Geräts bleibt unverändert.');
+  assert.equal(daten.versuche.length, 0);
+  assert.equal(daten.profil.vorname, 'Lea');
+  assert.equal(daten.erweiterungen, undefined);
+  assert.deepEqual(seite.fehler, []);
+  await ctx.close();
+});

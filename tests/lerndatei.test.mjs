@@ -102,6 +102,38 @@ test('Datei eines anderen Lernprofils wird nicht mit vorhandenen Versuchen vermi
   assert.equal(neu.bestand.lerner.id, 'jemand-anderes');
 });
 
+test('Regression PR #2: Profil ohne Übungen + fremde Lerndatei → abgelehnt, nichts vermischt', () => {
+  // Gerät mit angelegtem Profil („Lea“), aber noch ohne Versuch.
+  const bestand = { ...leererBestand('geraet-lea'), profil: { vorname: 'Lea', freunde: ['Tom'], hobbys: ['Reiten'] } };
+  const vorher = kanonisch(bestand);
+  const r = importiere(bestand, BEISPIEL_TEXT); // gehört Mira (andere Lerner-ID)
+  assert.ok(r.fehler?.length, 'Die fremde Lerndatei darf nicht übernommen werden.');
+  assert.match(r.fehler[0], /anderen Lernprofil/);
+  assert.equal(r.bestand, undefined);
+  assert.equal(kanonisch(bestand), vorher, 'Bestand, Lerner-ID und Profil bleiben unverändert.');
+});
+
+test('fremde Lerner-ID nur auf einem wirklich leeren Gerät', () => {
+  const fremd = JSON.stringify({ ...beispiel(), lerner: { id: 'jemand-anderes' } });
+  const nichtLeer = {
+    profil: { ...leererBestand('g'), profil: { vorname: 'Lea', freunde: [], hobbys: [] } },
+    nurHobby: { ...leererBestand('g'), profil: { vorname: null, freunde: [], hobbys: ['Reiten'] } },
+    konflikte: { ...leererBestand('g'), konflikte: [{ versuch: 'v', abgelehnt: { id: 'v' } }] },
+    auswertungen: { ...leererBestand('g'), auswertungen: { mathematik: { berechnet_am: JETZT } } },
+    zusatz: { ...leererBestand('g'), zusatz: { erweiterungen: {} } },
+  };
+  for (const [name, bestand] of Object.entries(nichtLeer)) {
+    assert.ok(importiere(bestand, fremd).fehler?.length, `${name}: hätte abgelehnt werden müssen`);
+  }
+  // Leer heißt: kein Profil, keine Versuche, keine Konflikte, keine Auswertungen, keine Zusatzdaten.
+  const leer = importiere(leererBestand('g'), fremd);
+  assert.equal(leer.bericht.lerner, 'uebernommen');
+  assert.equal(leer.bestand.lerner.id, 'jemand-anderes');
+  // Ein leeres Profil-Objekt (Formular ohne Angaben) zählt als leer.
+  const leeresProfil = importiere({ ...leererBestand('g'), profil: { vorname: null, freunde: [], hobbys: [], pronomen: null, klasse: null } }, fremd);
+  assert.equal(leeresProfil.bericht.lerner, 'uebernommen');
+});
+
 test('Profil wird nur übernommen, wenn hier keines angelegt ist', () => {
   const leer = importiere(leererBestand('x'), BEISPIEL_TEXT);
   assert.equal(leer.bericht.profil, 'uebernommen');

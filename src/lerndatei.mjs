@@ -27,6 +27,21 @@ export function profilIstLeer(p) {
   return !p || (!p.vorname && !(p.freunde ?? []).length && !(p.hobbys ?? []).length);
 }
 
+/**
+ * Ist auf dem Gerät noch nichts zu diesem Kind gespeichert? Nur dann darf eine
+ * Lerndatei mit fremder Lerner-ID übernommen werden. Strenger als profilIstLeer:
+ * Auch Pronomen oder Klasse zählen als Angaben.
+ */
+export function geraetIstLeer(bestand) {
+  const p = bestand.profil;
+  const profilLeer = !p || Object.values(p).every((w) => w == null || w === '' || (Array.isArray(w) && !w.length));
+  return profilLeer
+    && !(bestand.versuche ?? []).length
+    && !(bestand.konflikte ?? []).length
+    && !Object.keys(bestand.auswertungen ?? {}).length
+    && !Object.keys(bestand.zusatz ?? {}).length;
+}
+
 function pruefeVersuch(v, wo) {
   const f = [];
   if (!istObjekt(v)) return [`${wo}: kein Objekt`];
@@ -96,8 +111,9 @@ export function leseLerndatei(text) {
  * - Versuche werden über ihre Kennung abgeglichen. Gleiche Kennung und gleicher
  *   Inhalt: nichts passiert (kein Doppel). Gleiche Kennung, anderer Inhalt:
  *   Der vorhandene Eintrag bleibt, der abweichende wird als Konflikt aufbewahrt.
- * - Gehört die Datei zu einem anderen Lernprofil und gibt es schon Versuche,
- *   wird nichts übernommen.
+ * - Gehört die Datei zu einem anderen Lernprofil, wird sie nur auf einem
+ *   wirklich leeren Gerät übernommen (kein Profil, keine Versuche, keine
+ *   Konflikte, Auswertungen oder Zusatzdaten). Sonst wird nichts übernommen.
  * - Das Profil wird nur übernommen, wenn hier noch keines angelegt ist.
  * - Auswertungen anderer Fächer und unbekannte Felder werden aufbewahrt.
  *
@@ -115,8 +131,13 @@ export function fuehreZusammen(bestand, eingang, { jetzt = new Date().toISOStrin
   };
 
   if (eingang.lerner?.id !== bestand.lerner?.id) {
-    if (bestand.versuche.length) {
-      return { fehler: ['Diese Lerndatei gehört zu einem anderen Lernprofil. Damit nichts vermischt wird, wurde sie nicht übernommen.'] };
+    // Eine fremde Lerner-ID nur auf einem wirklich leeren Gerät: Sonst landen
+    // fremde Übungen unter dem Namen des Kindes, das hier schon angelegt ist.
+    if (!geraetIstLeer(bestand)) {
+      return { fehler: [
+        'Diese Lerndatei gehört zu einem anderen Lernprofil. Damit nichts vermischt wird, wurde sie nicht übernommen.',
+        'Auf diesem Gerät ist schon ein Kind angelegt. Eine fremde Lerndatei lässt sich nur auf einem Gerät öffnen, auf dem noch nichts gespeichert ist.',
+      ] };
     }
     neu.lerner = eingang.lerner;
     bericht.lerner = 'uebernommen';

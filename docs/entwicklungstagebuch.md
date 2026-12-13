@@ -6,6 +6,35 @@ Neue Einträge kommen oben dazu.
 
 ---
 
+## 2026-12-13 – Fehler beim Import: fremde Lerndatei auf Gerät mit Profil
+
+### Gemeldet
+
+Steffen hat beim Prüfen von PR #2 mit Testdaten diesen Fall nachgestellt: Auf dem Gerät ist ein Kind mit Profil angelegt, hat aber noch nicht geübt. Öffnet man dann die Lerndatei eines anderen Kindes, übernimmt Diktor dessen Lerner-ID und Übungen und behält den bisherigen Namen. Fremde Übungen stehen damit unter dem falschen Namen.
+
+### Ursache
+
+`fuehreZusammen()` hat bei abweichender Lerner-ID nur geprüft, ob es schon **Versuche** gibt. Ein angelegtes Profil ohne Versuche galt als leer. Weil das vorhandene Profil Vorrang hat, blieb der Name, während Lerner-ID und Übungen aus der fremden Datei kamen. Mein ursprünglicher Test hatte nur die Fälle „Gerät mit Versuchen“ und „ganz leeres Gerät“ abgedeckt, nicht den Fall dazwischen.
+
+### Behoben
+
+- Neue Funktion `geraetIstLeer()` in `src/lerndatei.mjs`. Eine fremde Lerner-ID wird nur übernommen, wenn kein Profil (keinerlei Angaben, auch nicht Pronomen oder Klasse), keine Versuche, keine Konflikte, keine Auswertungen und keine Zusatzdaten da sind.
+- Sonst wird die Datei abgelehnt, mit dem Grund: Auf dem Gerät ist schon ein Kind angelegt. Der Bestand bleibt unverändert.
+- Tests, die vor dem Fix fehlschlugen und jetzt bestehen:
+  - Node: der gemeldete Fall, und jeder Teil von „nicht leer“ einzeln
+  - Browser: Profil „Lea“ anlegen, Miras Datei öffnen. Danach ist der Name noch Lea, die Lerner-ID unverändert und kein fremder Versuch gespeichert. Gegenprobe: Ohne den Fix schlägt der Browser-Test fehl.
+- `docs/lerndatei.md`, Importregel 2, präzisiert.
+
+### Folge für die Bedienung
+
+Ein Kind, das schon auf einem Gerät angelegt ist, kann seine Lerndatei von einem anderen Gerät nur öffnen, wenn sie dieselbe Lerner-ID hat. Für den Fall „ein Gerät, mehrere Kinder nacheinander“ gibt es noch keinen Weg (z. B. Profil wechseln oder Gerät leeren). Das ist für den Schultest zu klären.
+
+### Stand
+
+93 Node-Tests, 15 Browser-Tests, `npm run pruefen`: alle in Ordnung.
+
+---
+
 ## 2026-12-12 – Entscheidungen zu den offenen Fragen, Vorlesen durch eine Person
 
 ### Steffens Antworten
